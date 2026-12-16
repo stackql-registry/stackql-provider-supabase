@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage supabase resources using SQL
+description: "Query, deploy and manage supabase advisors resources using SQL"
 custom_edit_url: null
 image: /img/stackql-supabase-provider-featured-image.png
 ---
