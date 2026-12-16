@@ -128,18 +128,22 @@ check('DESCRIBE network_bans projects the enriched ban rows ($.banned_ipv4_addre
 r = await runSql('DESCRIBE EXTENDED supabase.advisors.security_lints');
 check('DESCRIBE security_lints projects the lint rows ($.lints)', ['name', 'level', 'title', 'remediation'].every((c) => r.rows.some((x) => x.name === c)), JSON.stringify(r.rows.map((c) => c.name)));
 r = await runSql('DESCRIBE EXTENDED supabase.database.queries');
-check('DESCRIBE queries is not selectable (INSERT ... RETURNING rows is the surface)', /not supported/i.test(r.stdout + r.stderr), r.stdout);
+// stackql >= v1 answers: stackqldoc: resource "queries" declares no select verb
+check('DESCRIBE queries is not selectable (INSERT ... RETURNING rows is the surface)', /not supported|declares no select verb/i.test(r.stdout + r.stderr), r.stdout + r.stderr);
 
-// method parameter surfaces
+// method parameter surfaces. stackql >= v1 lists a required request body
+// attribute in RequiredParams with the data__ prefix (omnisdk
+// stackqldoc.Methods); INSERT / DELETE still bind it by bare name (asserted
+// on the wire in the integration suite)
 r = await runSql('SHOW METHODS IN supabase.functions.edge_functions', WITH_ENV);
 const fn = Object.fromEntries(r.rows.map((m) => [m.MethodName, m]));
 check('edge_functions.create requires body, name, slug (legacy query duplicates removed); no bulk_update', ['body', 'name', 'slug'].every((p) => String(fn.create?.RequiredParams || '').includes(p)) && !fn.bulk_update, JSON.stringify(r.rows));
 r = await runSql('SHOW METHODS IN supabase.secrets.secrets', WITH_ENV);
 const sec = Object.fromEntries(r.rows.map((m) => [m.MethodName, m]));
-check('secrets.create requires name, value; secrets.delete requires name (single-item bodies)', /name/.test(sec.create?.RequiredParams) && /value/.test(sec.create?.RequiredParams) && sec.delete?.RequiredParams === 'name', JSON.stringify(r.rows));
+check('secrets.create requires name, value; secrets.delete requires name (single-item bodies)', /name/.test(sec.create?.RequiredParams) && /value/.test(sec.create?.RequiredParams) && sec.delete?.RequiredParams === 'data__name', JSON.stringify(r.rows));
 r = await runSql('SHOW METHODS IN supabase.network.network_bans', WITH_ENV);
 const nb = Object.fromEntries(r.rows.map((m) => [m.MethodName, m]));
-check('network_bans.delete requires ipv4_addresses (naive body translate on DELETE)', nb.delete?.RequiredParams === 'ipv4_addresses' && nb.list?.SQLVerb === 'SELECT' && nb.retrieve?.SQLVerb === 'EXEC', JSON.stringify(r.rows));
+check('network_bans.delete requires ipv4_addresses (naive body translate on DELETE)', nb.delete?.RequiredParams === 'data__ipv4_addresses' && nb.list?.SQLVerb === 'SELECT' && nb.retrieve?.SQLVerb === 'EXEC', JSON.stringify(r.rows));
 r = await runSql('SHOW METHODS IN supabase.database.snippets');
 check('snippets list/get (cursor pagination configured on list)', r.rows.some((m) => m.MethodName === 'list' && m.SQLVerb === 'SELECT') && r.rows.some((m) => m.MethodName === 'get' && /id/.test(m.RequiredParams)), JSON.stringify(r.rows));
 r = await runSql('SHOW METHODS IN supabase.branches.branches', WITH_ENV);
