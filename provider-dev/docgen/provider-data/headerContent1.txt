@@ -16,6 +16,7 @@ description: Query, provision and manage Supabase organizations, projects, branc
 custom_edit_url: null
 image: /img/stackql-supabase-provider-featured-image.png
 id: 'provider-intro'
+softwareApplication: true
 ---
 
 import CopyableCode from '@site/src/components/CopyableCode/CopyableCode';

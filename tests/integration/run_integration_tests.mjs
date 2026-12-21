@@ -99,7 +99,7 @@ function makeRunSql(registry) {
         stdout = stdout.trim();
         stderr = stderr.trim();
         if (verbose) console.log(`    sql: ${sql}\n    out: ${stdout.slice(0, 400)}${stderr ? `\n    err: ${stderr.slice(0, 400)}` : ''}`);
-        const errish = /http response status code: [45]|error|panic|FindRoute|no matching operation|cannot find matching operation|disallowed|cannot find any viable servers|not supported/i;
+        const errish = /http response status code: [45]|error|panic|FindRoute|no matching operation|cannot find matching operation|disallowed|cannot find any viable servers|requires an input|not supported/i;
         if (errish.test(stderr)) return resolve({ rows: null, err: stderr });
         if (!stdout) return resolve({ rows: [], err: null });
         try {
@@ -167,7 +167,10 @@ try {
   r = await runSql(`SELECT disable_signup FROM supabase.config.auth_configs WHERE ref = '${REF_B}'`);
   check('WHERE ref beats SUPABASE_PROJECT_ID (routed to the other project)', r.rows && r.rows[0]?.disable_signup === true && calls(mark, 'GET', refPath(REF_B, '/config/auth')).length === 1, r.err || JSON.stringify(r.rows));
   r = await runSql('SELECT disable_signup FROM supabase.config.auth_configs', { SUPABASE_PROJECT_ID: undefined });
-  check('unset SUPABASE_PROJECT_ID and no WHERE -> cannot find any viable servers', r.err && /viable servers|ref/i.test(r.err), r.err || 'no error');
+  // stackql <= v0.12: cannot find any viable servers; stackql >= v1 (omnisdk
+  // server_inputs.go): server variable "ref" requires an input or its declared
+  // environment configuration. Either way the statement fails.
+  check('unset SUPABASE_PROJECT_ID and no WHERE -> fails on the unbound ref server variable', r.err && /viable servers|server variable "ref" requires an input/i.test(r.err), r.err || 'no error');
   r = await runSql(`SELECT disable_signup FROM supabase.config.auth_configs WHERE ref = '${REF_A}'`, { SUPABASE_PROJECT_ID: undefined });
   check('unset env + WHERE ref works', r.rows && r.rows.length === 1, r.err || JSON.stringify(r.rows));
 
