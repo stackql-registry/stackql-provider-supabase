@@ -92,8 +92,8 @@ The following methods are available for this resource:
     <td></td>
 </tr>
 <tr>
-    <td><a href="#update"><CopyableCode code="update" /></a></td>
-    <td><CopyableCode code="update" /></td>
+    <td><a href="#replace"><CopyableCode code="replace" /></a></td>
+    <td><CopyableCode code="replace" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-state"><code>state</code></a></td>
     <td></td>
     <td></td>
@@ -147,20 +147,20 @@ WHERE ref = '{{ ref }}' -- required unless SUPABASE_PROJECT_ID is set
 </Tabs>
 
 
-## `UPDATE` examples
+## `REPLACE` examples
 
 <Tabs
-    defaultValue="update"
+    defaultValue="replace"
     values={[
-        { label: 'update', value: 'update' }
+        { label: 'replace', value: 'replace' }
     ]}
 >
-<TabItem value="update">
+<TabItem value="replace">
 
 No description available.
 
 ```sql
-UPDATE supabase.database.jit_access_configs
+REPLACE supabase.database.jit_access_configs
 SET 
 state = '{{ state }}'
 WHERE 

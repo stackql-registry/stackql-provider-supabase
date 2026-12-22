@@ -87,8 +87,8 @@ The following methods are available for this resource:
     <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 <tr>
-    <td><a href="#update"><CopyableCode code="update" /></a></td>
-    <td><CopyableCode code="update" /></td>
+    <td><a href="#replace"><CopyableCode code="replace" /></a></td>
+    <td><CopyableCode code="replace" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-requested_config"><code>requested_config</code></a></td>
     <td></td>
     <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
@@ -141,20 +141,20 @@ WHERE ref = '{{ ref }}' -- required unless SUPABASE_PROJECT_ID is set
 </Tabs>
 
 
-## `UPDATE` examples
+## `REPLACE` examples
 
 <Tabs
-    defaultValue="update"
+    defaultValue="replace"
     values={[
-        { label: 'update', value: 'update' }
+        { label: 'replace', value: 'replace' }
     ]}
 >
-<TabItem value="update">
+<TabItem value="replace">
 
 This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
-UPDATE supabase.config.ssl_enforcement_configs
+REPLACE supabase.config.ssl_enforcement_configs
 SET 
 requested_config = '{{ requested_config }}'
 WHERE 

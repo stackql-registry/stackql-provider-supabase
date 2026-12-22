@@ -15,12 +15,12 @@
 //                                       their key, e.g. $.keys, $.items)
 //   GET single / config singleton    -> SELECT  <resource>.get
 //   POST create                      -> INSERT  <resource>.create
-//   PATCH/PUT edit                   -> UPDATE  <resource>.update (UPDATE vs
-//                                       REPLACE labelled per resource once
-//                                       the toggle-and-restore probe runs -
-//                                       keycloak warning: default UPDATE,
-//                                       REPLACE only on proven
-//                                       full-replacement semantics)
+//   PATCH edit                       -> UPDATE  <resource>.update
+//   PUT edit                         -> REPLACE <resource>.replace (fleet
+//                                       rule 2026-12-22: every property-
+//                                       modifying PUT is REPLACE, never
+//                                       UPDATE; lifecycle and action
+//                                       segments stay EXEC)
 //   DELETE                           -> DELETE  <resource>.delete
 //   POST lifecycle actions           -> EXEC    <parent>.<action>
 //     (pause, restart, restore, upgrade, setup/remove replicas, ...)
@@ -272,6 +272,9 @@ function mapOperation(filename, pathKey, verb) {
     if (ACTION_SEGMENTS.has(lastStatic)) {
       return { resource, method: `update_${camelToSnake(lastStatic)}`, sqlVerb: 'exec', objectKey: '' };
     }
+    // Fleet rule (2026-12-22): a property-modifying PATCH is UPDATE and a
+    // property-modifying PUT is REPLACE; action segments above stay EXEC
+    if (verb === 'put') return { resource, method: 'replace', sqlVerb: 'replace', objectKey: '' };
     return { resource, method: 'update', sqlVerb: 'update', objectKey: '' };
   }
   // post

@@ -23,7 +23,7 @@ This file is the canonical, tool-neutral guidance for work in this repository. C
 - The split rebases project-scoped operations onto the project server template in `provider-dev/config/servers.json` with `x-stackQL-envVar: SUPABASE_PROJECT_ID`; `provider-dev/scripts/post_process.mjs` pins non-project paths to the API base. A `WHERE ref` value takes precedence over the environment. A join cannot fan out across projects on `ref`; document and use the two-statement pattern.
 - The project SQL endpoint is `database.queries.run`, using `INSERT ... RETURNING rows`; it returns one row whose `rows` value contains the result set. The read-only sibling is EXEC-only.
 - Keep the SQL surface snake_case (`snake_case_aliases: true`). Retain `request.nativeCasing: camel` for the three camelCase-body methods.
-- StackQL marshals UPDATE values as strings; INSERT and EXEC remain typed. Do not work around this in the provider; document the behavior. Map both PUT and PATCH as UPDATE unless full-replacement semantics are proven for a resource.
+- StackQL marshals UPDATE values as strings; INSERT and EXEC remain typed. Do not work around this in the provider; document the behavior. Map a property-modifying PATCH as UPDATE and a property-modifying PUT as REPLACE (fleet rule 2026-12-22); lifecycle and action operations stay EXEC whatever their HTTP method.
 - Preserve request transforms for the secrets create/delete single-item bodies. The function bulk update remains skip-coded; DELETE bodies use the existing naive translation in `post_process.mjs`.
 - Test harness requests are paced at 1.2 seconds per statement. A 429 in CI indicates a harness problem, not a retry case.
 - Preserve vendor `[Beta]`/`[Alpha]` labels and deprecation markers.

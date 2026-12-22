@@ -4721,7 +4721,7 @@ components:
           response:
             mediaType: application/json
             openAPIDocKey: '200'
-        update:
+        replace:
           config:
             requestBodyTranslate:
               algorithm: naive
@@ -4734,10 +4734,10 @@ components:
         select:
           - $ref: '#/components/x-stackQL-resources/pgsodium_configs/methods/get'
         insert: []
-        update:
-          - $ref: '#/components/x-stackQL-resources/pgsodium_configs/methods/update'
+        update: []
         delete: []
-        replace: []
+        replace:
+          - $ref: '#/components/x-stackQL-resources/pgsodium_configs/methods/replace'
     postgrest_configs:
       id: supabase.config.postgrest_configs
       name: postgrest_configs
@@ -4777,7 +4777,7 @@ components:
           response:
             mediaType: application/json
             openAPIDocKey: '200'
-        update:
+        replace:
           config:
             requestBodyTranslate:
               algorithm: naive
@@ -4792,10 +4792,10 @@ components:
         select:
           - $ref: '#/components/x-stackQL-resources/ssl_enforcement_configs/methods/get'
         insert: []
-        update:
-          - $ref: '#/components/x-stackQL-resources/ssl_enforcement_configs/methods/update'
+        update: []
         delete: []
-        replace: []
+        replace:
+          - $ref: '#/components/x-stackQL-resources/ssl_enforcement_configs/methods/replace'
     legacy_signing_keys:
       id: supabase.config.legacy_signing_keys
       name: legacy_signing_keys
@@ -5137,7 +5137,7 @@ components:
           response:
             mediaType: application/json
             openAPIDocKey: '200'
-        update:
+        replace:
           config:
             requestBodyTranslate:
               algorithm: naive
@@ -5158,11 +5158,11 @@ components:
           - $ref: '#/components/x-stackQL-resources/sso_providers/methods/list'
         insert:
           - $ref: '#/components/x-stackQL-resources/sso_providers/methods/create'
-        update:
-          - $ref: '#/components/x-stackQL-resources/sso_providers/methods/update'
+        update: []
         delete:
           - $ref: '#/components/x-stackQL-resources/sso_providers/methods/delete'
-        replace: []
+        replace:
+          - $ref: '#/components/x-stackQL-resources/sso_providers/methods/replace'
 servers:
   - url: https://api.supabase.com/v1/projects/{ref}
     variables:

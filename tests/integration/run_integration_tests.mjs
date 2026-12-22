@@ -234,9 +234,9 @@ try {
   r = await runSql(`SELECT applied_successfully, json_extract(current_config, '$.database') AS db_ssl FROM supabase.config.ssl_enforcement_configs`);
   check('ssl_enforcement_configs get: snake aliases (applied_successfully, current_config)', r.rows && r.rows[0]?.applied_successfully === true && Number(r.rows[0]?.db_ssl) === 0, r.err || JSON.stringify(r.rows));
   mark = log.length;
-  r = await runSql(`UPDATE supabase.config.ssl_enforcement_configs SET requested_config = '{"database": true}' WHERE ref = '${REF_A}'`);
+  r = await runSql(`REPLACE supabase.config.ssl_enforcement_configs SET requested_config = '{"database": true}' WHERE ref = '${REF_A}'`);
   const sslPut = calls(mark, 'PUT', refPath(REF_A, '/ssl-enforcement'));
-  check('ssl_enforcement_configs UPDATE: requested_config -> requestedConfig (PUT, nativeCasing camel)', !r.err && sslPut.length === 1 && sslPut[0].body?.requestedConfig?.database === true, r.err || JSON.stringify(sslPut.map((c) => c.body)));
+  check('ssl_enforcement_configs REPLACE: requested_config -> requestedConfig (PUT, nativeCasing camel)', !r.err && sslPut.length === 1 && sslPut[0].body?.requestedConfig?.database === true, r.err || JSON.stringify(sslPut.map((c) => c.body)));
   r = await runSql(`SELECT json_extract(current_config, '$.database') AS db_ssl FROM supabase.config.ssl_enforcement_configs`);
   check('ssl enforcement reflects the PUT', r.rows && Number(r.rows[0]?.db_ssl) === 1, r.err || JSON.stringify(r.rows));
   r = await runSql(`SELECT file_size_limit, json_extract(features, '$.imageTransformation.enabled') AS img FROM supabase.config.storage_configs`);

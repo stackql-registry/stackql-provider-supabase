@@ -81,7 +81,7 @@ const OPENAPI_OPERATION_VERBS = ['get', 'put', 'post', 'delete', 'options', 'hea
 // methods whose request bodies carry camelCase attributes
 const CAMEL_BODY_METHODS = [
   ['network.yaml', 'network_restrictions', 'apply'],
-  ['config.yaml', 'ssl_enforcement_configs', 'update'],
+  ['config.yaml', 'ssl_enforcement_configs', 'replace'],
   ['config.yaml', 'storage_configs', 'update']
 ];
 

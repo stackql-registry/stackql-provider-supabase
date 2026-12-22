@@ -156,8 +156,8 @@ The following methods are available for this resource:
     <td></td>
 </tr>
 <tr>
-    <td><a href="#update"><CopyableCode code="update" /></a></td>
-    <td><CopyableCode code="update" /></td>
+    <td><a href="#replace"><CopyableCode code="replace" /></a></td>
+    <td><CopyableCode code="replace" /></td>
     <td><a href="#parameter-provider_id"><code>provider_id</code></a>, <a href="#parameter-ref"><code>ref</code></a></td>
     <td></td>
     <td></td>
@@ -321,20 +321,20 @@ updated_at
 </Tabs>
 
 
-## `UPDATE` examples
+## `REPLACE` examples
 
 <Tabs
-    defaultValue="update"
+    defaultValue="replace"
     values={[
-        { label: 'update', value: 'update' }
+        { label: 'replace', value: 'replace' }
     ]}
 >
-<TabItem value="update">
+<TabItem value="replace">
 
 No description available.
 
 ```sql
-UPDATE supabase.config.sso_providers
+REPLACE supabase.config.sso_providers
 SET 
 metadata_xml = '{{ metadata_xml }}',
 metadata_url = '{{ metadata_url }}',

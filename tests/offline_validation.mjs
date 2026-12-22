@@ -107,6 +107,12 @@ r = await runSql('SHOW METHODS IN supabase.config.postgres_configs', NO_ENV);
 const pgMethods = Object.fromEntries(r.rows.map((m) => [m.MethodName, m.SQLVerb]));
 check('postgres_configs: get SELECT, update UPDATE (PATCH), replace REPLACE (PUT)',
   r.rows.length === 3 && pgMethods.get === 'SELECT' && pgMethods.update === 'UPDATE' && pgMethods.replace === 'REPLACE', JSON.stringify(pgMethods));
+// every other property-modifying PUT is <resource>.replace [REPLACE], with no PUT left on UPDATE
+for (const fq of ['config.pgsodium_configs', 'config.ssl_enforcement_configs', 'config.sso_providers', 'database.jit_access_configs', 'database.jit_access', 'secrets.legacy_api_keys']) {
+  r = await runSql(`SHOW METHODS IN supabase.${fq}`, NO_ENV);
+  const ms = Object.fromEntries(r.rows.map((m) => [m.MethodName, m.SQLVerb]));
+  check(`${fq}: PUT is replace REPLACE, no update method`, ms.replace === 'REPLACE' && !('update' in ms), JSON.stringify(ms));
+}
 
 // the flagship
 r = await runSql('SHOW METHODS IN supabase.database.queries', NO_ENV);
