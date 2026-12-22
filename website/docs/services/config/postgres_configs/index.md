@@ -294,8 +294,8 @@ The following methods are available for this resource:
     <td></td>
 </tr>
 <tr>
-    <td><a href="#patch"><CopyableCode code="patch" /></a></td>
-    <td><CopyableCode code="exec" /></td>
+    <td><a href="#replace"><CopyableCode code="replace" /></a></td>
+    <td><CopyableCode code="replace" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a></td>
     <td></td>
     <td></td>
@@ -496,70 +496,109 @@ work_mem;
 </Tabs>
 
 
-## Lifecycle Methods
-
-EXEC variables use wire (API) names.
+## `REPLACE` examples
 
 <Tabs
-    defaultValue="patch"
+    defaultValue="replace"
     values={[
-        { label: 'patch', value: 'patch' }
+        { label: 'replace', value: 'replace' }
     ]}
 >
-<TabItem value="patch">
+<TabItem value="replace">
 
 No description available.
 
 ```sql
-EXEC supabase.config.postgres_configs.patch 
-@ref='{{ ref }}' --required unless SUPABASE_PROJECT_ID is set 
-@@json=
-'{
-"effective_cache_size": "{{ effective_cache_size }}", 
-"logical_decoding_work_mem": "{{ logical_decoding_work_mem }}", 
-"pg_stat_statements.max": {{ pg_stat_statements.max }}, 
-"pg_net.batch_size": {{ pg_net.batch_size }}, 
-"autovacuum_max_workers": {{ autovacuum_max_workers }}, 
-"autovacuum_work_mem": "{{ autovacuum_work_mem }}", 
-"cron.log_statement": {{ cron.log_statement }}, 
-"log_autovacuum_min_duration": "{{ log_autovacuum_min_duration }}", 
-"log_checkpoints": {{ log_checkpoints }}, 
-"log_connections": {{ log_connections }}, 
-"log_disconnections": {{ log_disconnections }}, 
-"log_duration": {{ log_duration }}, 
-"log_lock_waits": {{ log_lock_waits }}, 
-"log_recovery_conflict_waits": {{ log_recovery_conflict_waits }}, 
-"log_replication_commands": {{ log_replication_commands }}, 
-"log_startup_progress_interval": "{{ log_startup_progress_interval }}", 
-"log_temp_files": "{{ log_temp_files }}", 
-"maintenance_work_mem": "{{ maintenance_work_mem }}", 
-"track_activity_query_size": "{{ track_activity_query_size }}", 
-"max_connections": {{ max_connections }}, 
-"max_locks_per_transaction": {{ max_locks_per_transaction }}, 
-"max_logical_replication_workers": {{ max_logical_replication_workers }}, 
-"max_parallel_maintenance_workers": {{ max_parallel_maintenance_workers }}, 
-"max_parallel_workers": {{ max_parallel_workers }}, 
-"max_parallel_workers_per_gather": {{ max_parallel_workers_per_gather }}, 
-"max_replication_slots": {{ max_replication_slots }}, 
-"max_slot_wal_keep_size": "{{ max_slot_wal_keep_size }}", 
-"max_standby_archive_delay": "{{ max_standby_archive_delay }}", 
-"max_standby_streaming_delay": "{{ max_standby_streaming_delay }}", 
-"max_sync_workers_per_subscription": {{ max_sync_workers_per_subscription }}, 
-"max_wal_size": "{{ max_wal_size }}", 
-"max_wal_senders": {{ max_wal_senders }}, 
-"max_worker_processes": {{ max_worker_processes }}, 
-"session_replication_role": "{{ session_replication_role }}", 
-"shared_buffers": "{{ shared_buffers }}", 
-"statement_timeout": "{{ statement_timeout }}", 
-"track_commit_timestamp": {{ track_commit_timestamp }}, 
-"wal_keep_size": "{{ wal_keep_size }}", 
-"wal_sender_timeout": "{{ wal_sender_timeout }}", 
-"work_mem": "{{ work_mem }}", 
-"checkpoint_timeout": "{{ checkpoint_timeout }}", 
-"hot_standby_feedback": {{ hot_standby_feedback }}, 
-"restart_database": {{ restart_database }}
-}'
-;
+REPLACE supabase.config.postgres_configs
+SET 
+effective_cache_size = '{{ effective_cache_size }}',
+logical_decoding_work_mem = '{{ logical_decoding_work_mem }}',
+pg_stat_statements.max = {{ pg_stat_statements.max }},
+pg_net.batch_size = {{ pg_net.batch_size }},
+autovacuum_max_workers = {{ autovacuum_max_workers }},
+autovacuum_work_mem = '{{ autovacuum_work_mem }}',
+cron.log_statement = {{ cron.log_statement }},
+log_autovacuum_min_duration = '{{ log_autovacuum_min_duration }}',
+log_checkpoints = {{ log_checkpoints }},
+log_connections = {{ log_connections }},
+log_disconnections = {{ log_disconnections }},
+log_duration = {{ log_duration }},
+log_lock_waits = {{ log_lock_waits }},
+log_recovery_conflict_waits = {{ log_recovery_conflict_waits }},
+log_replication_commands = {{ log_replication_commands }},
+log_startup_progress_interval = '{{ log_startup_progress_interval }}',
+log_temp_files = '{{ log_temp_files }}',
+maintenance_work_mem = '{{ maintenance_work_mem }}',
+track_activity_query_size = '{{ track_activity_query_size }}',
+max_connections = {{ max_connections }},
+max_locks_per_transaction = {{ max_locks_per_transaction }},
+max_logical_replication_workers = {{ max_logical_replication_workers }},
+max_parallel_maintenance_workers = {{ max_parallel_maintenance_workers }},
+max_parallel_workers = {{ max_parallel_workers }},
+max_parallel_workers_per_gather = {{ max_parallel_workers_per_gather }},
+max_replication_slots = {{ max_replication_slots }},
+max_slot_wal_keep_size = '{{ max_slot_wal_keep_size }}',
+max_standby_archive_delay = '{{ max_standby_archive_delay }}',
+max_standby_streaming_delay = '{{ max_standby_streaming_delay }}',
+max_sync_workers_per_subscription = {{ max_sync_workers_per_subscription }},
+max_wal_size = '{{ max_wal_size }}',
+max_wal_senders = {{ max_wal_senders }},
+max_worker_processes = {{ max_worker_processes }},
+session_replication_role = '{{ session_replication_role }}',
+shared_buffers = '{{ shared_buffers }}',
+statement_timeout = '{{ statement_timeout }}',
+track_commit_timestamp = {{ track_commit_timestamp }},
+wal_keep_size = '{{ wal_keep_size }}',
+wal_sender_timeout = '{{ wal_sender_timeout }}',
+work_mem = '{{ work_mem }}',
+checkpoint_timeout = '{{ checkpoint_timeout }}',
+hot_standby_feedback = {{ hot_standby_feedback }},
+restart_database = {{ restart_database }}
+WHERE 
+ref = '{{ ref }}' --required unless SUPABASE_PROJECT_ID is set
+RETURNING
+autovacuum_max_workers,
+autovacuum_work_mem,
+checkpoint_timeout,
+cron.log_statement,
+effective_cache_size,
+hot_standby_feedback,
+log_autovacuum_min_duration,
+log_checkpoints,
+log_connections,
+log_disconnections,
+log_duration,
+log_lock_waits,
+log_recovery_conflict_waits,
+log_replication_commands,
+log_startup_progress_interval,
+log_temp_files,
+logical_decoding_work_mem,
+maintenance_work_mem,
+max_connections,
+max_locks_per_transaction,
+max_logical_replication_workers,
+max_parallel_maintenance_workers,
+max_parallel_workers,
+max_parallel_workers_per_gather,
+max_replication_slots,
+max_slot_wal_keep_size,
+max_standby_archive_delay,
+max_standby_streaming_delay,
+max_sync_workers_per_subscription,
+max_wal_senders,
+max_wal_size,
+max_worker_processes,
+pg_net.batch_size,
+pg_stat_statements.max,
+session_replication_role,
+shared_buffers,
+statement_timeout,
+track_activity_query_size,
+track_commit_timestamp,
+wal_keep_size,
+wal_sender_timeout,
+work_mem;
 ```
 </TabItem>
 </Tabs>

@@ -102,6 +102,12 @@ check('auth_configs: ref is required when SUPABASE_PROJECT_ID is unset', r.rows.
 r = await runSql('SHOW METHODS IN supabase.config.auth_configs', WITH_ENV);
 check('auth_configs: ref is optional when SUPABASE_PROJECT_ID is set (x-stackQL-envVar)', r.rows.length === 2 && r.rows.every((m) => !String(m.RequiredParams).includes('ref')), JSON.stringify(r.rows));
 
+// fleet rule: PATCH -> UPDATE, PUT -> REPLACE (postgres_configs has both)
+r = await runSql('SHOW METHODS IN supabase.config.postgres_configs', NO_ENV);
+const pgMethods = Object.fromEntries(r.rows.map((m) => [m.MethodName, m.SQLVerb]));
+check('postgres_configs: get SELECT, update UPDATE (PATCH), replace REPLACE (PUT)',
+  r.rows.length === 3 && pgMethods.get === 'SELECT' && pgMethods.update === 'UPDATE' && pgMethods.replace === 'REPLACE', JSON.stringify(pgMethods));
+
 // the flagship
 r = await runSql('SHOW METHODS IN supabase.database.queries', NO_ENV);
 const q = Object.fromEntries(r.rows.map((m) => [m.MethodName, m]));

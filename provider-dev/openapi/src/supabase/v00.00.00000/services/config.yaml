@@ -5049,7 +5049,7 @@ components:
           response:
             mediaType: application/json
             openAPIDocKey: '200'
-        update:
+        replace:
           config:
             requestBodyTranslate:
               algorithm: naive
@@ -5058,7 +5058,7 @@ components:
           response:
             mediaType: application/json
             openAPIDocKey: '200'
-        patch:
+        update:
           config:
             requestBodyTranslate:
               algorithm: naive
@@ -5074,7 +5074,8 @@ components:
         update:
           - $ref: '#/components/x-stackQL-resources/postgres_configs/methods/update'
         delete: []
-        replace: []
+        replace:
+          - $ref: '#/components/x-stackQL-resources/postgres_configs/methods/replace'
     realtime_configs:
       id: supabase.config.realtime_configs
       name: realtime_configs

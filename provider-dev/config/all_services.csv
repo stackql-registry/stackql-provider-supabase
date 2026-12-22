@@ -53,8 +53,8 @@ config.yaml,/config/database/pgbouncer,v1-get-project-pgbouncer-config,v1_get_pr
 config.yaml,/config/database/pooler,v1-get-pooler-config,v1_get_pooler_config,get,SupavisorConfigResponse_Output,Database,database,pooler_configs,list,select,,Gets project's supavisor config
 config.yaml,/config/database/pooler,v1-update-pooler-config,v1_update_pooler_config,patch,UpdateSupavisorConfigResponse_Output,Database,database,pooler_configs,update,update,,Updates project's supavisor config
 config.yaml,/config/database/postgres,v1-get-postgres-config,v1_get_postgres_config,get,PostgresConfigResponse_Output,Database,database,postgres_configs,get,select,,Gets project's Postgres config
-config.yaml,/config/database/postgres,v1-update-postgres-config,v1_update_postgres_config,put,PostgresConfigResponse_Output,Database,database,postgres_configs,update,update,,Updates project's Postgres config
-config.yaml,/config/database/postgres,v1-patch-postgres-config,v1_patch_postgres_config,patch,PostgresConfigResponse_Output,Database,database,postgres_configs,patch,exec,,Partially updates project's Postgres config
+config.yaml,/config/database/postgres,v1-update-postgres-config,v1_update_postgres_config,put,PostgresConfigResponse_Output,Database,database,postgres_configs,replace,replace,,Updates project's Postgres config
+config.yaml,/config/database/postgres,v1-patch-postgres-config,v1_patch_postgres_config,patch,PostgresConfigResponse_Output,Database,database,postgres_configs,update,update,,Partially updates project's Postgres config
 config.yaml,/config/realtime,v1-get-realtime-config,v1_get_realtime_config,get,RealtimeConfigResponse_Output,Realtime,realtime,realtime_configs,get,select,,Gets realtime configuration
 config.yaml,/config/realtime,v1-update-realtime-config,v1_update_realtime_config,patch,,Realtime,realtime,realtime_configs,update,update,,Updates realtime configuration
 config.yaml,/config/realtime/shutdown,v1-shutdown-realtime,v1_shutdown_realtime,post,,Realtime,realtime,realtime_configs,shutdown,exec,,Shutdowns realtime connections for a project
