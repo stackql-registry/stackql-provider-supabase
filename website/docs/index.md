@@ -47,7 +47,7 @@ REGISTRY PULL supabase;
 
 ## Scope
 
-This provider covers the Supabase Management API at `https://api.supabase.com` (the control plane): organizations, projects, branches, functions, secrets, configuration, domains, networking, backups, billing add-ons, advisors, analytics and the project SQL query endpoint. The per-project data APIs (PostgREST at `<ref>.supabase.co/rest/v1`, Realtime, Storage object I/O, GoTrue user-facing auth) are per-project hosts with per-project keys - a different surface, reserved as a possible future `supabase_project` sibling provider. Supabase's official Terraform provider is labelled Public Alpha by the vendor and covers seven resources; this provider's surface is generated mechanically from the vendor's published OpenAPI document (158 operations across 14 services and 65 resources).
+This provider covers the Supabase Management API at `https://api.supabase.com` (the control plane): organizations, projects, branches, functions, secrets, configuration, domains, networking, backups, billing add-ons, advisors, analytics and the project SQL query endpoint. The per-project data APIs (PostgREST at `<ref>.supabase.co/rest/v1`, Realtime, Storage object I/O, GoTrue user-facing auth) are per-project hosts with per-project keys - a different surface, reserved as a possible future `supabase_project` sibling provider. Supabase's official Terraform provider is labelled Public Alpha by the vendor and covers seven resources; this provider's surface is generated mechanically from the vendor's published OpenAPI document (161 operations across 14 services and 64 resources).
 
 ## Authentication
 
@@ -90,7 +90,7 @@ The Management API allows a fixed number of requests per minute per user (docume
 
 ## Beta endpoints
 
-The vendor labels part of the surface `[Beta]` (and one endpoint `[Alpha]`); the label is carried through as the first line of each method's description. The query endpoint, network restrictions and bans, custom domains, SSL enforcement, read replicas, JIT access and the upgrade surface are beta. A few operations are deprecated by the vendor (the advisors reads, `logs.all`, the database context read and the JSON edge function create) and stay mapped with the deprecation noted. Refreshes of the provider are reviewed spec diffs against a content-hash pin.
+The vendor labels part of the surface Beta (and two network restrictions endpoints Alpha); those methods carry the vendor's "experimental endpoint" note in their description. The query endpoint, network restrictions and bans, custom domains, SSL enforcement, read replicas, JIT access and the upgrade surface are beta. The vendor deprecates the JSON edge function create, which stays mapped with the deprecation noted; the `logs.all` read has been removed upstream (it answers `410 Gone`) and is no longer mapped - use `analytics.logs`. Refreshes of the provider are reviewed spec diffs against a content-hash pin.
 
 ## Known limitations
 

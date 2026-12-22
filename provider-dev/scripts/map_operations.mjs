@@ -173,12 +173,13 @@ const METHOD_RULES = [
   // the row delete
   { verb: 'delete', re: /^\/functions$/, method: 'delete_all', sqlVerb: 'exec', objectKey: '' },
   // --- config: PATCH postgres config (2026-12 refresh, "partially
-  // updates") sits beside the PUT that has always been postgres_configs.update
-  // [UPDATE]. Two UPDATE methods with one signature are ambiguous, and
-  // REPLACE needs proven full-replacement semantics (keycloak warning), so
-  // the PUT keeps its mapping and the PATCH is EXEC patch. Revisit (PATCH ->
-  // UPDATE, PUT -> REPLACE) if a live probe shows PUT drops omitted overrides
-  { verb: 'patch', re: /\/config\/database\/postgres$/, method: 'patch', sqlVerb: 'exec', objectKey: '' },
+  // updates") sits beside the PUT that was postgres_configs.update [UPDATE].
+  // Fleet rule (user decision 2026-12-22): a PATCH maps to UPDATE and a PUT
+  // to REPLACE, so the PATCH is postgres_configs.update [UPDATE] and the PUT
+  // is postgres_configs.replace [REPLACE] (breaking for UPDATE statements
+  // that relied on the PUT, see NOTES.md)
+  { verb: 'patch', re: /\/config\/database\/postgres$/, method: 'update', sqlVerb: 'update', objectKey: '' },
+  { verb: 'put', re: /\/config\/database\/postgres$/, method: 'replace', sqlVerb: 'replace', objectKey: '' },
   // --- analytics: POST logs (2026-12 refresh) is the body-carrying twin of
   // the GET logs read (sql/lql and the time window in the body instead of
   // the query string); a second SELECT would clash with logs.get on [ref],
