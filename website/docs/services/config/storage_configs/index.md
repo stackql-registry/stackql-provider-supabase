@@ -55,11 +55,6 @@ The following fields are returned by `SELECT` queries:
     <td></td>
 </tr>
 <tr>
-    <td><CopyableCode code="database_pool_mode" /></td>
-    <td><code>string</code></td>
-    <td> (wire: databasePoolMode)</td>
-</tr>
-<tr>
     <td><CopyableCode code="external" /></td>
     <td><code>object</code></td>
     <td></td>
@@ -152,7 +147,6 @@ No description available.
 ```sql
 SELECT
 capabilities,
-database_pool_mode,
 external,
 features,
 file_size_limit,

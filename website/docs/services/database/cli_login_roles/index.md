@@ -55,14 +55,14 @@ The following methods are available for this resource:
     <td><CopyableCode code="insert" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-read_only"><code>read_only</code></a></td>
     <td></td>
-    <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 <tr>
     <td><a href="#delete"><CopyableCode code="delete" /></a></td>
     <td><CopyableCode code="delete" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a></td>
     <td></td>
-    <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 </tbody>
 </table>
@@ -99,7 +99,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="create">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 INSERT INTO supabase.database.cli_login_roles (
@@ -142,7 +142,7 @@ ttl_seconds
 >
 <TabItem value="delete">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 DELETE FROM supabase.database.cli_login_roles

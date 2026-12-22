@@ -93,7 +93,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
-    <td> (INACTIVE, ACTIVE_HEALTHY, ACTIVE_UNHEALTHY, COMING_UP, UNKNOWN, GOING_DOWN, INIT_FAILED, REMOVED, RESTORING, UPGRADING, PAUSING, RESTORE_FAILED, RESTARTING, PAUSE_FAILED, RESIZING)</td>
+    <td> (INACTIVE, ACTIVE_HEALTHY, ACTIVE_UNHEALTHY, COMING_UP, UNKNOWN, GOING_DOWN, INIT_FAILED, REMOVED, RESTORING, UPGRADING, PAUSING, RESTORE_FAILED, RESTARTING, PAUSE_FAILED, RESIZING, PROMOTING, RIGHTSIZING)</td>
 </tr>
 </tbody>
 </table>
@@ -152,7 +152,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
-    <td> (INACTIVE, ACTIVE_HEALTHY, ACTIVE_UNHEALTHY, COMING_UP, UNKNOWN, GOING_DOWN, INIT_FAILED, REMOVED, RESTORING, UPGRADING, PAUSING, RESTORE_FAILED, RESTARTING, PAUSE_FAILED, RESIZING)</td>
+    <td> (INACTIVE, ACTIVE_HEALTHY, ACTIVE_UNHEALTHY, COMING_UP, UNKNOWN, GOING_DOWN, INIT_FAILED, REMOVED, RESTORING, UPGRADING, PAUSING, RESTORE_FAILED, RESTARTING, PAUSE_FAILED, RESIZING, PROMOTING, RIGHTSIZING)</td>
 </tr>
 </tbody>
 </table>
@@ -214,7 +214,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-target_version"><code>target_version</code></a></td>
     <td></td>
-    <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 <tr>
     <td><a href="#pause"><CopyableCode code="pause" /></a></td>
@@ -348,6 +348,13 @@ template_url,
 release_channel,
 postgres_engine,
 high_availability,
+db_sql,
+auth_site_url,
+data_api_exposed_schemas,
+data_api_use_api_schema,
+data_api_revoke_default_privileges,
+github_installation_id,
+github_repository_id,
 ref
 )
 SELECT 
@@ -364,6 +371,13 @@ SELECT
 '{{ release_channel }}',
 '{{ postgres_engine }}',
 {{ high_availability }},
+'{{ db_sql }}',
+'{{ auth_site_url }}',
+'{{ data_api_exposed_schemas }}',
+{{ data_api_use_api_schema }},
+{{ data_api_revoke_default_privileges }},
+{{ github_installation_id }},
+{{ github_repository_id }},
 '{{ ref }}'
 RETURNING
 id,
@@ -438,6 +452,35 @@ status
       value: {{ high_availability }}
       description: |
         [Experimental] Whether to enable high availability for the project.
+    - name: db_sql
+      value: "{{ db_sql }}"
+      description: |
+        Initial SQL to run on the database. Limited to 1024 characters (1 KiB). For complex database changes, please use migrations https://supabase.com/docs/guides/deployment/database-migrations
+    - name: auth_site_url
+      value: "{{ auth_site_url }}"
+      description: |
+        URL of the authentication site.
+    - name: data_api_exposed_schemas
+      value:
+        - "{{ data_api_exposed_schemas }}"
+      description: |
+        Schemas exposed by the data API.
+    - name: data_api_use_api_schema
+      value: {{ data_api_use_api_schema }}
+      description: |
+        Whether to use the API schema for the data API.
+    - name: data_api_revoke_default_privileges
+      value: {{ data_api_revoke_default_privileges }}
+      description: |
+        Force revoke default privileges for the data API. This flag will be ignored if the organization enforces \`true\` by default, and cannot be overridden.
+    - name: github_installation_id
+      value: {{ github_installation_id }}
+      description: |
+        GitHub installation ID for linkage. Must first grant access to the repository on the Dashboard.
+    - name: github_repository_id
+      value: {{ github_repository_id }}
+      description: |
+        GitHub repository ID for linkage. Must first grant access to the repository on the Dashboard.
 `}</CodeBlock>
 
 </TabItem>
@@ -509,7 +552,7 @@ EXEC variables use wire (API) names.
 >
 <TabItem value="upgrade">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 EXEC supabase.projects.projects.upgrade 

@@ -57,7 +57,7 @@ function check(name, cond, note = '') {
 const EXPECTED_SERVICES = ['advisors', 'analytics', 'billing', 'branches', 'config', 'database', 'domains', 'functions', 'network', 'organizations', 'profile', 'projects', 'secrets', 'storage'];
 const EXPECTED_RESOURCES = {
   advisors: ['performance_lints', 'security_lints'],
-  analytics: ['all_logs', 'api_counts', 'api_request_counts', 'function_stats', 'logs'],
+  analytics: ['api_counts', 'api_request_counts', 'function_stats', 'logs'],
   billing: ['addons'],
   branches: ['action_runs', 'branch_configs', 'branches'],
   config: ['auth_configs', 'auth_signing_keys', 'legacy_signing_keys', 'pgbouncer_configs', 'pgsodium_configs', 'pooler_configs', 'postgres_configs', 'postgrest_configs', 'realtime_configs', 'ssl_enforcement_configs', 'sso_providers', 'storage_configs', 'third_party_auth_integrations'],
@@ -85,7 +85,7 @@ for (const [svc, expected] of Object.entries(EXPECTED_RESOURCES)) {
   resourceTotal += names.length;
   check(`SHOW RESOURCES IN supabase.${svc} (${expected.length})`, JSON.stringify(names) === JSON.stringify(expected), r.stderr || JSON.stringify(names));
 }
-check('65 resources in total', resourceTotal === 65, String(resourceTotal));
+check('64 resources in total', resourceTotal === 64, String(resourceTotal));
 
 // projects.projects: verbs and the root-path ref parameter
 r = await runSql('SHOW METHODS IN supabase.projects.projects', NO_ENV);

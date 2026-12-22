@@ -52,7 +52,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="applied_at" /></td>
     <td><code>string (date-time)</code></td>
-    <td> (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d(?::&#91;0-5&#93;\d(?:\.\d+)?)?(?:Z))$&lt;/code&gt;)</td>
+    <td> (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d:&#91;0-5&#93;\d(?:\.\d+)?(?:Z|(&#91;+-&#93;(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d)))$&lt;/code&gt;)</td>
 </tr>
 <tr>
     <td><CopyableCode code="config" /></td>
@@ -70,6 +70,16 @@ The following fields are returned by `SELECT` queries:
     <td>Populated when a new config has been received, but not registered as successfully applied to a project.</td>
 </tr>
 <tr>
+    <td><CopyableCode code="pending_config" /></td>
+    <td><code>object</code></td>
+    <td>Present when a change that was never applied is waiting for review. `config` is the list the project enforces. Apply or reject the change with `POST /v1/projects/&#123;ref&#125;/network-restrictions/review`; submitting a new config also replaces it.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="pending_requested_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>When the change in `pending_config` was requested. Send it as `requested_at` to the review endpoint. (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d:&#91;0-5&#93;\d(?:\.\d+)?(?:Z|(&#91;+-&#93;(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d)))$&lt;/code&gt;)</td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
     <td> (stored, applied)</td>
@@ -77,7 +87,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="updated_at" /></td>
     <td><code>string (date-time)</code></td>
-    <td> (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d(?::&#91;0-5&#93;\d(?:\.\d+)?)?(?:Z))$&lt;/code&gt;)</td>
+    <td> (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d:&#91;0-5&#93;\d(?:\.\d+)?(?:Z|(&#91;+-&#93;(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d)))$&lt;/code&gt;)</td>
 </tr>
 </tbody>
 </table>
@@ -104,21 +114,28 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a></td>
     <td></td>
-    <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 <tr>
     <td><a href="#update"><CopyableCode code="update" /></a></td>
     <td><CopyableCode code="update" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a></td>
     <td></td>
-    <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Alpha** stage.</td>
 </tr>
 <tr>
     <td><a href="#apply"><CopyableCode code="apply" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a></td>
     <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
+</tr>
+<tr>
+    <td><a href="#review"><CopyableCode code="review" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-action"><code>action</code></a>, <a href="#parameter-requested_at"><code>requested_at</code></a></td>
     <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Alpha** stage.</td>
 </tr>
 </tbody>
 </table>
@@ -154,7 +171,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="get">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 SELECT
@@ -162,6 +179,8 @@ applied_at,
 config,
 entitlement,
 old_config,
+pending_config,
+pending_requested_at,
 status,
 updated_at
 FROM supabase.network.network_restrictions
@@ -182,7 +201,7 @@ WHERE ref = '{{ ref }}' -- required unless SUPABASE_PROJECT_ID is set
 >
 <TabItem value="update">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Alpha** stage.
 
 ```sql
 UPDATE supabase.network.network_restrictions
@@ -210,12 +229,13 @@ EXEC variables use wire (API) names.
 <Tabs
     defaultValue="apply"
     values={[
-        { label: 'apply', value: 'apply' }
+        { label: 'apply', value: 'apply' },
+        { label: 'review', value: 'review' }
     ]}
 >
 <TabItem value="apply">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 EXEC supabase.network.network_restrictions.apply 
@@ -224,6 +244,21 @@ EXEC supabase.network.network_restrictions.apply
 '{
 "dbAllowedCidrs": "{{ dbAllowedCidrs }}", 
 "dbAllowedCidrsV6": "{{ dbAllowedCidrsV6 }}"
+}'
+;
+```
+</TabItem>
+<TabItem value="review">
+
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Alpha** stage.
+
+```sql
+EXEC supabase.network.network_restrictions.review 
+@ref='{{ ref }}' --required unless SUPABASE_PROJECT_ID is set 
+@@json=
+'{
+"action": "{{ action }}", 
+"requested_at": "{{ requested_at }}"
 }'
 ;
 ```

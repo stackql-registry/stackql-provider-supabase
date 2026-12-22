@@ -303,7 +303,8 @@ EXEC supabase.branches.action_runs.update_status
 "configure": "{{ configure }}", 
 "migrate": "{{ migrate }}", 
 "seed": "{{ seed }}", 
-"deploy": "{{ deploy }}"
+"deploy": "{{ deploy }}", 
+"api_errors": "{{ api_errors }}"
 }'
 ;
 ```

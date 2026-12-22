@@ -174,6 +174,7 @@ SELECT
 '{{ ref }}'
 RETURNING
 user_id,
+act,
 user_role
 ;
 ```

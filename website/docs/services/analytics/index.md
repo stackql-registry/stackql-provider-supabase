@@ -18,14 +18,13 @@ analytics service documentation.
 
 :::info[Service Summary]
 
-total resources: __5__  
+total resources: __4__  
 
 :::
 
 ## Resources
 <div class="row">
 <div class="providerDocColumn">
-<a href="/services/analytics/all_logs/">all_logs</a><br />
 <a href="/services/analytics/api_counts/">api_counts</a><br />
 <a href="/services/analytics/api_request_counts/">api_request_counts</a>
 </div>

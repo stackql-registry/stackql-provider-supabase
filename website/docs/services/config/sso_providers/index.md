@@ -264,6 +264,7 @@ metadata_url,
 domains,
 attribute_mapping,
 name_id_format,
+dedicated_scope,
 ref
 )
 SELECT 
@@ -273,6 +274,7 @@ SELECT
 '{{ domains }}',
 '{{ attribute_mapping }}',
 '{{ name_id_format }}',
+{{ dedicated_scope }},
 '{{ ref }}'
 RETURNING
 id,
@@ -309,6 +311,10 @@ updated_at
     - name: name_id_format
       value: "{{ name_id_format }}"
       valid_values: ['urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified', 'urn:oasis:names:tc:SAML:2.0:nameid-format:transient', 'urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress', 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent']
+    - name: dedicated_scope
+      value: {{ dedicated_scope }}
+      description: |
+        When \`true\`, the provider's SAML ACS URL and entity ID are scoped to its own provider ID instead of the ones shared by all SAML providers in the project. The same signing key is still used. This cannot be changed once the provider is created.
 `}</CodeBlock>
 
 </TabItem>

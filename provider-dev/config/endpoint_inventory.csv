@@ -13,7 +13,7 @@ get,/v1/projects/available-regions,v1-get-available-regions,Projects,account,,,n
 get,/v1/organizations,v1-list-all-organizations,Organizations,account,,,n,,,,,,bare-array,,,organizations,organizations,select,
 post,/v1/organizations,v1-create-an-organization,Organizations,account,,,y,application/json,,,,,object,,,organizations,organizations,insert,
 get,/v1/oauth/authorize,v1-authorize-user,OAuth,account,,,n,,,,beta,,none,,,oauth,,,oauth_user_agent_flow
-post,/v1/oauth/token,v1-exchange-oauth-token,OAuth,account,,,y,application/x-www-form-urlencoded,,,beta,,object,,,oauth,,,oauth_user_agent_flow
+post,/v1/oauth/token,v1-exchange-oauth-token,OAuth,account,,,y,application/x-www-form-urlencoded,,,beta,,object,project_refs,,oauth,,,oauth_user_agent_flow
 post,/v1/oauth/revoke,v1-revoke-token,OAuth,account,,,y,application/json,,,beta,,none,,,oauth,,,oauth_user_agent_flow
 get,/v1/oauth/authorize/project-claim,v1-oauth-authorize-project-claim,OAuth,account,,,n,,,,,,none,,,oauth,,,oauth_user_agent_flow
 get,/v1/snippets,v1-list-all-snippets,Database,account,,cursor;limit,n,,,,,,object,data,,database,snippets,select,
@@ -40,14 +40,15 @@ delete,/v1/projects/{ref}/custom-hostname,v1-Delete hostname config,Domains,ref,
 post,/v1/projects/{ref}/custom-hostname/initialize,v1-update-hostname-config,Domains,ref,ref,,y,application/json,,,beta,,object,,,domains,custom_hostnames,exec,
 post,/v1/projects/{ref}/custom-hostname/reverify,v1-verify-dns-config,Domains,ref,ref,,n,,,,beta,,object,,,domains,custom_hostnames,exec,
 post,/v1/projects/{ref}/custom-hostname/activate,v1-activate-custom-hostname,Domains,ref,ref,,n,,,,beta,,object,,,domains,custom_hostnames,exec,
-get,/v1/projects/{ref}/jit-access,v1-get-jit-access-config,Database,ref,ref,,n,,,,beta,,untyped-json,,,database,jit_accesses,select,
-put,/v1/projects/{ref}/jit-access,v1-update-jit-access-config,Database,ref,ref,,y,application/json,,put-replace-unverified,beta,,untyped-json,,,database,jit_accesses,update,
+get,/v1/projects/{ref}/jit-access,v1-get-jit-access-config,Database,ref,ref,,n,,,,,,untyped-json,,,database,jit_accesses,select,
+put,/v1/projects/{ref}/jit-access,v1-update-jit-access-config,Database,ref,ref,,y,application/json,,put-replace-unverified,,,untyped-json,,,database,jit_accesses,update,
 post,/v1/projects/{ref}/network-bans/retrieve,v1-list-all-network-bans,Projects,ref,ref,,n,,,,beta,,object,banned_ipv4_addresses,,network,network_bans_retrieves,insert,
 post,/v1/projects/{ref}/network-bans/retrieve/enriched,v1-list-all-network-bans-enriched,Projects,ref,ref,,n,,,,beta,,object,banned_ipv4_addresses,,network,network_bans_retrieve_enricheds,insert,
 delete,/v1/projects/{ref}/network-bans,v1-delete-network-bans,Projects,ref,ref,,y,application/json,,,beta,,none,,,network,network_bans,delete,
 get,/v1/projects/{ref}/network-restrictions,v1-get-network-restrictions,Projects,ref,ref,,n,,,,beta,,object,,,network,network_restrictions,select,
 patch,/v1/projects/{ref}/network-restrictions,v1-patch-network-restrictions,Projects,ref,ref,,y,application/json,,patch-partial-presumed,alpha,,object,,,network,network_restrictions,update,
 post,/v1/projects/{ref}/network-restrictions/apply,v1-update-network-restrictions,Projects,ref,ref,,y,application/json,,,beta,,object,,,network,network_restrictions,exec,
+post,/v1/projects/{ref}/network-restrictions/review,v1-review-network-restrictions,Projects,ref,ref,,y,application/json,,,alpha,,object,,,network,network_restrictions,exec,
 get,/v1/projects/{ref}/pgsodium,v1-get-pgsodium-config,Secrets,ref,ref,,n,,,,beta,,object,,,config,pgsodiums,select,
 put,/v1/projects/{ref}/pgsodium,v1-update-pgsodium-config,Secrets,ref,ref,,y,application/json,,put-replace-unverified,beta,,object,,,config,pgsodiums,update,
 get,/v1/projects/{ref}/postgrest,v1-get-postgrest-service-config,Rest,ref,ref,,n,,,,,,object,,,config,postgrests,select,
@@ -97,14 +98,17 @@ delete,/v1/projects/{ref}/billing/addons/{addon_variant},v1-remove-project-addon
 get,/v1/projects/{ref}/claim-token,v1-get-project-claim-token,Projects,ref,ref,,n,,,,,,object,,,projects,claim_tokens,select,
 post,/v1/projects/{ref}/claim-token,v1-create-project-claim-token,Projects,ref,ref,,n,,,,,,object,,,projects,claim_tokens,insert,
 delete,/v1/projects/{ref}/claim-token,v1-delete-project-claim-token,Projects,ref,ref,,n,,,,,,none,,,projects,claim_tokens,delete,
-get,/v1/projects/{ref}/advisors/performance,v1-get-performance-advisors,Advisors,ref,ref,,n,,,,,y,object,lints,,advisors,performances,select,
-get,/v1/projects/{ref}/advisors/security,v1-get-security-advisors,Advisors,ref,ref,,n,,,,,y,object,lints,,advisors,securities,select,
-get,/v1/projects/{ref}/analytics/endpoints/logs.all,v1-get-project-logs-all,Analytics,ref,ref,,n,,,,,y,object,result,,analytics,endpoints_logs_alls,select,
+post,/v1/projects/{ref}/oauth/token,v1-exchange-project-token,OAuth,ref,ref,,y,application/x-www-form-urlencoded,,,beta,,object,,,projects,,,oauth_token_exchange
+get,/v1/projects/{ref}/advisors/performance,v1-get-performance-advisors,Advisors,ref,ref,,n,,,,,,object,lints,,advisors,performances,select,
+get,/v1/projects/{ref}/advisors/security,v1-get-security-advisors,Advisors,ref,ref,,n,,,,,,object,lints,,advisors,securities,select,
+get,/v1/projects/{ref}/analytics/endpoints/logs.all,v1-get-project-logs-all,Analytics,ref,ref,,n,,,,,y,none,,,analytics,,,removed_upstream
 get,/v1/projects/{ref}/analytics/endpoints/logs,v1-get-project-logs,Analytics,ref,ref,,n,,,,,,object,result,,analytics,endpoints_logs,select,
+post,/v1/projects/{ref}/analytics/endpoints/logs,v1-post-project-logs,Analytics,ref,ref,,y,application/json,,,,,object,result,,analytics,endpoints_logs,insert,
 get,/v1/projects/{ref}/analytics/endpoints/usage.api-counts,v1-get-project-usage-api-count,Analytics,ref,ref,,n,,,,,,object,result,,analytics,endpoints_usage_api_counts,select,
 get,/v1/projects/{ref}/analytics/endpoints/usage.api-requests-count,v1-get-project-usage-request-count,Analytics,ref,ref,,n,,,,,,object,result,,analytics,endpoints_usage_api_requests_counts,select,
 get,/v1/projects/{ref}/analytics/endpoints/functions.combined-stats,v1-get-project-function-combined-stats,Analytics,ref,ref,,n,,,,,,object,result,,analytics,endpoints_functions_combined_stats,select,
-get,/v1/projects/{ref}/analytics/endpoints/metrics,v1-scrape-project-metrics,Analytics,ref,ref,,n,,,,,,non-json,,text/plain;application/openmetrics-text,analytics,,,non_json_text_response
+get,/v1/projects/{ref}/analytics/metrics,v1-scrape-project-metrics,Analytics,ref,ref,,n,,,,,,non-json,,text/plain;application/openmetrics-text,analytics,,,non_json_text_response
+get,/v1/projects/{ref}/analytics/endpoints/metrics,v1-scrape-project-metrics-legacy,Analytics,ref,ref,,n,,,,,y,non-json,,text/plain;application/openmetrics-text,analytics,,,non_json_text_response
 post,/v1/projects/{ref}/cli/login-role,v1-create-login-role,Database,ref,ref,,y,application/json,,,beta,,object,,,database,cli_login_roles,insert,
 delete,/v1/projects/{ref}/cli/login-role,v1-delete-login-roles,Database,ref,ref,,n,,,,beta,,object,,,database,cli_login_roles,delete,
 get,/v1/projects/{ref}/database/migrations,v1-list-migration-history,Database,ref,ref,,n,,,,,,bare-array,,,database,migrations,select,
@@ -116,7 +120,7 @@ patch,/v1/projects/{ref}/database/migrations/{version},v1-patch-a-migration,Data
 post,/v1/projects/{ref}/database/query,v1-run-a-query,Database,ref,ref,,y,application/json,,,beta,,none,,,database,databases,exec,
 post,/v1/projects/{ref}/database/query/read-only,v1-read-only-query,Database,ref,ref,,y,application/json,,,beta,,none,,,database,queries,exec,
 post,/v1/projects/{ref}/database/webhooks/enable,v1-enable-database-webhook,Database,ref,ref,,n,,,,beta,,none,,,database,webhooks,exec,
-get,/v1/projects/{ref}/database/context,v1-get-database-metadata,Database,ref,ref,,n,,,,,y,object,databases,,database,contexts,select,
+get,/v1/projects/{ref}/database/context,v1-get-database-metadata,Database,ref,ref,,n,,,,,,object,databases,,database,contexts,select,
 patch,/v1/projects/{ref}/database/password,v1-update-database-password,Database,ref,ref,,y,application/json,,patch-partial-presumed,,,object,,,database,databases,exec,
 get,/v1/projects/{ref}/database/jit,v1-get-jit-access,Database,ref,ref,,n,,,,,,object,user_roles,,database,jits,select,
 post,/v1/projects/{ref}/database/jit,v1-authorize-jit-access,Database,ref,ref,,y,application/json,,,,,object,,,database,jits,insert,
@@ -130,6 +134,7 @@ get,/v1/projects/{ref}/database/openapi,v1-get-database-openapi,Database,ref,ref
 get,/v1/projects/{ref}/functions,v1-list-all-functions,Edge Functions,ref,ref,,n,,,,,,bare-array,,,functions,functions,select,
 post,/v1/projects/{ref}/functions,v1-create-a-function,Edge Functions,ref,ref,,y,application/vnd.denoland.eszip;application/json,,,,y,object,,,functions,functions,insert,
 put,/v1/projects/{ref}/functions,v1-bulk-update-functions,Edge Functions,ref,ref,,y,application/json,y,put-replace-unverified,,,object,functions,,functions,,,bare_array_bulk_body
+delete,/v1/projects/{ref}/functions,v1-delete-all-functions,Edge Functions,ref,ref,,n,,,,,,none,,,functions,functions,delete,
 post,/v1/projects/{ref}/functions/deploy,v1-deploy-a-function,Edge Functions,ref,ref,,y,multipart/form-data,,,,,object,,,functions,,,multipart_eszip_deploy
 get,/v1/projects/{ref}/functions/{function_slug},v1-get-a-function,Edge Functions,ref,ref;function_slug,,n,,,,,,object,,,functions,functions,select,
 patch,/v1/projects/{ref}/functions/{function_slug},v1-update-a-function,Edge Functions,ref,ref;function_slug,,y,application/vnd.denoland.eszip;application/json,,patch-partial-presumed,,,object,,,functions,functions,update,
@@ -147,6 +152,7 @@ get,/v1/projects/{ref}/config/database/pooler,v1-get-pooler-config,Database,ref,
 patch,/v1/projects/{ref}/config/database/pooler,v1-update-pooler-config,Database,ref,ref,,y,application/json,,patch-partial-presumed,,,object,,,config,database_poolers,update,
 get,/v1/projects/{ref}/config/database/postgres,v1-get-postgres-config,Database,ref,ref,,n,,,,,,object,,,config,database_postgres,select,
 put,/v1/projects/{ref}/config/database/postgres,v1-update-postgres-config,Database,ref,ref,,y,application/json,,put-replace-unverified,,,object,,,config,database_postgres,update,
+patch,/v1/projects/{ref}/config/database/postgres,v1-patch-postgres-config,Database,ref,ref,,y,application/json,,patch-partial-presumed,,,object,,,config,database_postgres,update,
 get,/v1/projects/{ref}/config/realtime,v1-get-realtime-config,Realtime,ref,ref,,n,,,,,,object,,,config,realtimes,select,
 patch,/v1/projects/{ref}/config/realtime,v1-update-realtime-config,Realtime,ref,ref,,y,application/json,,patch-partial-presumed,,,none,,,config,realtimes,update,
 post,/v1/projects/{ref}/config/realtime/shutdown,v1-shutdown-realtime,Realtime,ref,ref,,n,,,,,,none,,,config,realtimes,exec,

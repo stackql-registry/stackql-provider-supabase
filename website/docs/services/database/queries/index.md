@@ -55,14 +55,14 @@ The following methods are available for this resource:
     <td><CopyableCode code="insert" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-query"><code>query</code></a></td>
     <td></td>
-    <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 <tr>
     <td><a href="#run_read_only"><CopyableCode code="run_read_only" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-query"><code>query</code></a></td>
     <td></td>
-    <td>All entity references must be schema qualified.</td>
+    <td>All entity references must be schema qualified.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 </tbody>
 </table>
@@ -99,19 +99,21 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="run">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 INSERT INTO supabase.database.queries (
 query,
 parameters,
 read_only,
+disable_statement_timeout,
 ref
 )
 SELECT 
 '{{ query }}' /* required */,
 '{{ parameters }}',
 {{ read_only }},
+{{ disable_statement_timeout }},
 '{{ ref }}'
 RETURNING
 rows
@@ -132,6 +134,12 @@ rows
       value: "{{ parameters }}"
     - name: read_only
       value: {{ read_only }}
+    - name: disable_statement_timeout
+      value: {{ disable_statement_timeout }}
+      description: |
+        Disable statement timeout for the query. Role-based or global timeout
+        still apply https://supabase.com/docs/guides/database/postgres/timeouts
+      default: true
 `}</CodeBlock>
 
 </TabItem>
@@ -150,7 +158,7 @@ EXEC variables use wire (API) names.
 >
 <TabItem value="run_read_only">
 
-All entity references must be schema qualified.
+All entity references must be schema qualified.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 EXEC supabase.database.queries.run_read_only 
@@ -158,7 +166,8 @@ EXEC supabase.database.queries.run_read_only
 @@json=
 '{
 "query": "{{ query }}", 
-"parameters": "{{ parameters }}"
+"parameters": "{{ parameters }}", 
+"disable_statement_timeout": {{ disable_statement_timeout }}
 }'
 ;
 ```

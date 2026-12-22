@@ -52,7 +52,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="name" /></td>
     <td><code>string</code></td>
-    <td> (unindexed_foreign_keys, auth_users_exposed, auth_rls_initplan, no_primary_key, unused_index, multiple_permissive_policies, policy_exists_rls_disabled, rls_enabled_no_policy, duplicate_index, security_definer_view, function_search_path_mutable, rls_disabled_in_public, extension_in_public, rls_references_user_metadata, materialized_view_in_api, foreign_table_in_api, unsupported_reg_types, auth_otp_long_expiry, auth_otp_short_length, ssl_not_enforced, log_connections_not_enabled, network_restrictions_not_set, password_requirements_min_length, pitr_not_enabled, auth_leaked_password_protection, auth_insufficient_mfa_options, auth_password_policy_missing, leaked_service_key, no_backup_admin, vulnerable_postgres_version, db_not_reachable, db_connection_failing, db_connection_limit_reached, instance_telemetry_lost, instance_db_down, instance_alert_firing, log_service_error_rate_high, project_not_active, advisor_check_unavailable)</td>
+    <td> (unindexed_foreign_keys, auth_users_exposed, auth_rls_initplan, no_primary_key, unused_index, multiple_permissive_policies, policy_exists_rls_disabled, rls_enabled_no_policy, duplicate_index, security_definer_view, function_search_path_mutable, rls_disabled_in_public, extension_in_public, rls_references_user_metadata, materialized_view_in_api, foreign_table_in_api, unsupported_reg_types, auth_otp_long_expiry, auth_otp_short_length, ssl_not_enforced, log_connections_not_enabled, network_restrictions_not_set, password_requirements_min_length, pitr_not_enabled, auth_leaked_password_protection, auth_insufficient_mfa_options, auth_password_policy_missing, leaked_service_key, no_backup_admin, vulnerable_postgres_version, db_not_reachable, db_connection_failing, db_connection_limit_reached, instance_telemetry_lost, instance_db_down, instance_alert_firing, log_data_api_error_rate_high, log_auth_error_rate_high, log_storage_error_rate_high, log_edge_function_error_rate_high, realtime_authorization_timeouts, realtime_postgres_changes_spike, realtime_concurrent_users_near_limit, project_not_active, advisor_check_unavailable)</td>
 </tr>
 <tr>
     <td><CopyableCode code="cache_key" /></td>
@@ -92,7 +92,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="observed_at" /></td>
     <td><code>string (date-time)</code></td>
-    <td> (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d(?::&#91;0-5&#93;\d(?:\.\d+)?)?(?:Z))$&lt;/code&gt;)</td>
+    <td> (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d:&#91;0-5&#93;\d(?:\.\d+)?(?:Z))$&lt;/code&gt;)</td>
 </tr>
 <tr>
     <td><CopyableCode code="remediation" /></td>

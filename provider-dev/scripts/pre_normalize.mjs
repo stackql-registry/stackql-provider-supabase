@@ -42,7 +42,9 @@
 //    and its camelCase duplicate connectionString. With snake_case_aliases
 //    both present as `connection_string`, which collides in the row
 //    projection (a DDL error at query time); the camelCase duplicate is
-//    dropped.
+//    dropped. The 2026-12 refresh renamed response schemas with an
+//    `_Output` suffix (SupavisorConfigResponse_Output), so either name is
+//    accepted.
 //
 // Usage: node provider-dev/scripts/pre_normalize.mjs [--dry-run]
 
@@ -135,8 +137,9 @@ for (const f of files) {
 
   if (f === 'config.yaml') {
     // 5. drop the camelCase duplicate of connection_string on the pooler config
-    const pooler = doc.components?.schemas?.SupavisorConfigResponse;
-    if (!pooler?.properties?.connection_string) errors.push(`${f}: SupavisorConfigResponse.connection_string not found`);
+    const schemas = doc.components?.schemas || {};
+    const pooler = schemas.SupavisorConfigResponse_Output || schemas.SupavisorConfigResponse;
+    if (!pooler?.properties?.connection_string) errors.push(`${f}: SupavisorConfigResponse(_Output).connection_string not found`);
     else if (pooler.properties.connectionString) {
       delete pooler.properties.connectionString;
       pooler.required = (pooler.required || []).filter((r) => r !== 'connectionString');
