@@ -17,7 +17,7 @@ Supabase's official Terraform provider is labelled Public Alpha by the vendor an
 5. **Config-as-rows is the audit surface** - auth settings (237 flat columns), Postgres settings, SSL enforcement and network restrictions per project are the posture queries the docs lead with.
 6. **The query endpoint is the flagship** - `INSERT INTO supabase.database.queries (ref, query) SELECT ... RETURNING rows` runs SQL against the project database and returns the result set as one row's `rows` column.
 7. **Deterministic pipeline** - every step is scripted and re-runnable; mapping decisions are rules in scripts, never hand-edits to derived artifacts. `provider-dev/config/all_services.csv` is committed as the durable record of every operation -> resource.method mapping, so a regeneration that moves or renames a method is a reviewable diff.
-8. **Update semantics labelled honestly** - the API mixes PATCH and PUT; both map as `UPDATE` until full-replacement semantics are proven per resource.
+8. **Update semantics follow the fleet rule** - the API mixes PATCH and PUT; a PATCH maps as `UPDATE` and a PUT as `REPLACE`, and lifecycle actions stay `EXEC`.
 
 Cross-build findings from the sibling providers (clickhouse, hetzner, snowflake, keycloak, newrelic NOTES.md) are reused, not re-derived. Supabase-specific findings - the query endpoint decision, the spec fix classes, the project-scope server variable, the engine's string-typed `UPDATE` values, the bare-array secrets bodies - are recorded in [NOTES.md](NOTES.md).
 
@@ -112,7 +112,8 @@ Regenerates `provider-dev/config/all_services.csv` from scratch and populates th
 | GET collection | `SELECT` | `<resource>.list` (bare arrays wrapped by normalize; envelopes carry their key) |
 | GET single / config singleton | `SELECT` | `<resource>.get` |
 | POST create | `INSERT` | `<resource>.create` |
-| PATCH / PUT edit | `UPDATE` | `<resource>.update` |
+| PATCH edit | `UPDATE` | `<resource>.update` |
+| PUT edit | `REPLACE` | `<resource>.replace` |
 | DELETE | `DELETE` | `<resource>.delete` |
 | `POST .../database/query` | `INSERT` (`RETURNING rows`) | `database.queries.run`; the read-only sibling is `EXEC queries.run_read_only` |
 | lifecycle actions (pause, restart, restore, upgrade, branch push/merge/reset, hostname activate, ...) | `EXEC` | `<resource>.<action>` |

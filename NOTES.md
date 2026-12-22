@@ -53,11 +53,11 @@ Columns: `storage_configs.database_pool_mode` removed upstream (breaking for que
 
 Every other collection returns the complete bounded result. Any leftover WHERE key with no matching parameter is appended as a query parameter by any-sdk, so `reveal`, `services`, `sql`, `iso_timestamp_start` and the like are predicate pushdowns without configuration (proven: `WHERE reveal = 'true'` on `api_keys`, `WHERE services = 'auth'` on `service_health`, which requires it).
 
-## 4. Update semantics - 17 PATCH, 9 PUT; all UPDATE but one, and every UPDATE value is a string
+## 4. Update semantics - 17 PATCH, 9 PUT; PATCH is UPDATE, PUT is REPLACE, and every UPDATE value is a string
 
-The keycloak finding stands: PUT does not imply replace semantics and none has been proven live, so PUT and PATCH both map as `UPDATE`. The PUT list: `api-keys/legacy`, `jit-access`, `pgsodium`, `ssl-enforcement`, `sso/providers/{id}`, `config/database/postgres`, `database/jit`, `database/migrations` (mapped as the EXEC `upsert`), `functions` (bulk, skip-coded - finding 8). The one PATCH that is not `UPDATE` is the 2026-12 `config/database/postgres` PATCH, EXEC `patch` beside the PUT `update` (finding 2).
+Fleet rule (user decision 2026-12-22): a property-modifying PATCH maps to `UPDATE` and a property-modifying PUT maps to `REPLACE`; PUT and PATCH lifecycle or action operations stay `EXEC`. This replaces the earlier keycloak-derived default (both as `UPDATE` until full-replacement semantics were proven live). The PUT list: `api-keys/legacy`, `jit-access`, `pgsodium`, `ssl-enforcement`, `sso/providers/{id}`, `config/database/postgres`, `database/jit` (all `<resource>.replace` [REPLACE]), `database/migrations` (the EXEC `upsert`), `functions` (bulk, skip-coded - finding 8). Breaking on 2026-12-22 for the six PUT resources that were `<resource>.update` [UPDATE]: statements must use `REPLACE` (the `postgres_configs` change landed first, finding 2).
 
-The larger finding is engine-side (finding 14): stackql marshals every `UPDATE ... SET` value as a JSON string. The auth-config toggle-and-restore in the smoke suite is therefore also the coercion probe: `UPDATE supabase.config.auth_configs SET disable_signup = 'true'` sends `{"disable_signup": "true"}`; whether the Management API's validation coerces it is the first thing the live run establishes. Nothing moves to `REPLACE` without live evidence.
+The larger finding is engine-side (finding 14): stackql marshals every `UPDATE ... SET` value as a JSON string. The auth-config toggle-and-restore in the smoke suite is therefore also the coercion probe: `UPDATE supabase.config.auth_configs SET disable_signup = 'true'` sends `{"disable_signup": "true"}`; whether the Management API's validation coerces it is the first thing the live run establishes. The same string marshalling applies to the `REPLACE ... SET` values of the PUT resources.
 
 ## 5. GoTrue and Postgres config shapes - both wide and flat: columns
 

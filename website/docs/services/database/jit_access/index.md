@@ -84,8 +84,8 @@ The following methods are available for this resource:
     <td>Authorizes the request to assume a role in the project database</td>
 </tr>
 <tr>
-    <td><a href="#update"><CopyableCode code="update" /></a></td>
-    <td><CopyableCode code="update" /></td>
+    <td><a href="#replace"><CopyableCode code="replace" /></a></td>
+    <td><CopyableCode code="replace" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-user_id"><code>user_id</code></a>, <a href="#parameter-roles"><code>roles</code></a></td>
     <td></td>
     <td>Modifies the roles that can be assumed and for how long</td>
@@ -197,20 +197,20 @@ user_role
 </Tabs>
 
 
-## `UPDATE` examples
+## `REPLACE` examples
 
 <Tabs
-    defaultValue="update"
+    defaultValue="replace"
     values={[
-        { label: 'update', value: 'update' }
+        { label: 'replace', value: 'replace' }
     ]}
 >
-<TabItem value="update">
+<TabItem value="replace">
 
 Modifies the roles that can be assumed and for how long
 
 ```sql
-UPDATE supabase.database.jit_access
+REPLACE supabase.database.jit_access
 SET 
 user_id = '{{ user_id }}',
 roles = '{{ roles }}'
