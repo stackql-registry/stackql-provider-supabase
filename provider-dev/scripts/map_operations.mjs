@@ -116,7 +116,6 @@ const RESOURCE_RULES = [
   // --- network: both POST-backed ban reads are the network_bans resource
   { service: 'network', re: /\/network-bans(\/|$)/, resource: 'network_bans' },
   // --- analytics: one resource per endpoint, named for what it returns
-  { service: 'analytics', re: /\/endpoints\/logs\.all$/, resource: 'all_logs' },
   { service: 'analytics', re: /\/endpoints\/logs$/, resource: 'logs' },
   { service: 'analytics', re: /\/endpoints\/usage\.api-counts$/, resource: 'api_counts' },
   { service: 'analytics', re: /\/endpoints\/usage\.api-requests-count$/, resource: 'api_request_counts' },
@@ -168,6 +167,23 @@ const METHOD_RULES = [
   { verb: 'get', re: /\/database\/jit\/list$/, method: 'list', sqlVerb: 'select', objectKey: '$.items' },
   // --- functions: PUT /functions is a bulk update taking a bare array body
   { verb: 'put', re: /^\/functions$/, method: 'bulk_update', sqlVerb: 'exec', objectKey: '' },
+  // DELETE /functions deletes every edge function of the project (2026-12
+  // refresh) - a project-wide action, not the row delete (the
+  // branches disable_branching precedent); the function-by-slug DELETE is
+  // the row delete
+  { verb: 'delete', re: /^\/functions$/, method: 'delete_all', sqlVerb: 'exec', objectKey: '' },
+  // --- config: PATCH postgres config (2026-12 refresh, "partially
+  // updates") sits beside the PUT that has always been postgres_configs.update
+  // [UPDATE]. Two UPDATE methods with one signature are ambiguous, and
+  // REPLACE needs proven full-replacement semantics (keycloak warning), so
+  // the PUT keeps its mapping and the PATCH is EXEC patch. Revisit (PATCH ->
+  // UPDATE, PUT -> REPLACE) if a live probe shows PUT drops omitted overrides
+  { verb: 'patch', re: /\/config\/database\/postgres$/, method: 'patch', sqlVerb: 'exec', objectKey: '' },
+  // --- analytics: POST logs (2026-12 refresh) is the body-carrying twin of
+  // the GET logs read (sql/lql and the time window in the body instead of
+  // the query string); a second SELECT would clash with logs.get on [ref],
+  // so it is EXEC query
+  { verb: 'post', re: /\/endpoints\/logs$/, method: 'query', sqlVerb: 'exec', objectKey: '' },
   // --- network bans: the enriched POST read is the list (object rows); the
   // plain POST read (string rows) stays available as EXEC
   { verb: 'post', re: /\/network-bans\/retrieve\/enriched$/, method: 'list', sqlVerb: 'select', objectKey: '$.banned_ipv4_addresses' },

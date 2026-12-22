@@ -27,7 +27,7 @@ Query, provision and operate the Supabase control plane using SQL - organization
 :::info[Provider Summary] 
 
 total services: __14__  
-total resources: __65__  
+total resources: __64__  
 source project: __[stackql-provider-supabase](https://github.com/stackql-registry/stackql-provider-supabase)__  
 
 :::

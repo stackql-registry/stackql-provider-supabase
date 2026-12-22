@@ -65,6 +65,16 @@ The following fields are returned by `SELECT` queries:
     <td>If `null`, the value is automatically configured to 10.</td>
 </tr>
 <tr>
+    <td><CopyableCode code="db_pool_max_idletime" /></td>
+    <td><code>integer</code></td>
+    <td>If `null`, the value is automatically configured to 30.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="db_pool_max_lifetime" /></td>
+    <td><code>integer</code></td>
+    <td>If `null`, the value is automatically configured to 1800.</td>
+</tr>
+<tr>
     <td><CopyableCode code="db_schema" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -154,6 +164,8 @@ SELECT
 db_extra_search_path,
 db_pool,
 db_pool_acquisition_timeout,
+db_pool_max_idletime,
+db_pool_max_lifetime,
 db_schema,
 jwt_secret,
 max_rows
@@ -184,13 +196,17 @@ db_extra_search_path = '{{ db_extra_search_path }}',
 db_schema = '{{ db_schema }}',
 max_rows = {{ max_rows }},
 db_pool = {{ db_pool }},
-db_pool_acquisition_timeout = {{ db_pool_acquisition_timeout }}
+db_pool_acquisition_timeout = {{ db_pool_acquisition_timeout }},
+db_pool_max_lifetime = {{ db_pool_max_lifetime }},
+db_pool_max_idletime = {{ db_pool_max_idletime }}
 WHERE 
 ref = '{{ ref }}' --required unless SUPABASE_PROJECT_ID is set
 RETURNING
 db_extra_search_path,
 db_pool,
 db_pool_acquisition_timeout,
+db_pool_max_idletime,
+db_pool_max_lifetime,
 db_schema,
 max_rows;
 ```

@@ -45,7 +45,7 @@ const spec = JSON.parse(content.toString('utf8'));
 
 // Deterministic fixes for the NestJS generator's OpenAPI 3.0 violations
 // (hetzner precedent: fix deterministically before validating, record the
-// counts in the pin). Four defect classes seen so far; a class that is
+// counts in the pin). Eight defect classes seen so far; a class that is
 // absent from a given snapshot simply counts 0 in the pin:
 //   type_null_to_nullable - `"type": "null"` is JSON Schema 2020-12, not
 //     OpenAPI 3.0; rewritten to `nullable: true` with no type (the always-
@@ -66,7 +66,17 @@ const spec = JSON.parse(content.toString('utf8'));
 //     2026-08 refresh); not an OpenAPI 3.0 keyword, dropped
 //   const_to_enum - `const: x` (2019-09) rewritten to `enum: [x]`, the
 //     3.0 equivalent (the jit-access "unavailable" discriminant)
-const fixes = { type_null_to_nullable: 0, hide_definitions_removed: 0, property_names_removed: 0, exclusive_bound_lowered: 0, schema_dialect_key_removed: 0, const_to_enum: 0 };
+//   content_encoding_removed - `contentEncoding` is a JSON Schema 2019-09
+//     keyword that OpenAPI 3.0 does not allow (V1UpdateFunctionBodyEszip,
+//     the raw ESZIP upload body of the update-function PATCH, 2026-12
+//     refresh); dropped - the same schema already says `type: string,
+//     format: binary`, the 3.0 form for a binary payload
+//   schema_examples_to_example - an array-valued `examples` (JSON Schema
+//     2019-09) on a schema object rewritten to the 3.0 singular `example`
+//     with the first entry (the same ESZIP schema, 2026-12 refresh). Only
+//     arrays are touched: a map-valued `examples` on a media type or
+//     parameter object is valid 3.0 and stays
+const fixes = { type_null_to_nullable: 0, hide_definitions_removed: 0, property_names_removed: 0, exclusive_bound_lowered: 0, schema_dialect_key_removed: 0, const_to_enum: 0, content_encoding_removed: 0, schema_examples_to_example: 0 };
 function applyFixes(node) {
   if (Array.isArray(node)) { node.forEach(applyFixes); return; }
   if (node && typeof node === 'object') {
@@ -86,6 +96,15 @@ function applyFixes(node) {
     if (typeof node.$schema === 'string') {
       delete node.$schema;
       fixes.schema_dialect_key_removed++;
+    }
+    if (typeof node.contentEncoding === 'string') {
+      delete node.contentEncoding;
+      fixes.content_encoding_removed++;
+    }
+    if (Array.isArray(node.examples)) {
+      if (!('example' in node) && node.examples.length) node.example = node.examples[0];
+      delete node.examples;
+      fixes.schema_examples_to_example++;
     }
     if ('const' in node) {
       node.enum = [node.const];

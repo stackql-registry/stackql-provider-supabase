@@ -91,6 +91,11 @@ The following fields are returned by `SELECT` queries:
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="source_sha256" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
     <td> (ACTIVE, REMOVED, THROTTLED)</td>
@@ -165,6 +170,11 @@ The following fields are returned by `SELECT` queries:
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="source_sha256" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
     <td> (ACTIVE, REMOVED, THROTTLED)</td>
@@ -222,14 +232,14 @@ The following methods are available for this resource:
     <td><a href="#create"><CopyableCode code="create" /></a></td>
     <td><CopyableCode code="insert" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-slug"><code>slug</code></a>, <a href="#parameter-name"><code>name</code></a>, <a href="#parameter-body"><code>body</code></a></td>
-    <td></td>
+    <td><a href="#parameter-source_sha256"><code>source_sha256</code></a></td>
     <td>This endpoint is deprecated - use the deploy endpoint. Creates a function and adds it to the specified project.</td>
 </tr>
 <tr>
     <td><a href="#update"><CopyableCode code="update" /></a></td>
     <td><CopyableCode code="update" /></td>
     <td><a href="#parameter-function_slug"><code>function_slug</code></a>, <a href="#parameter-ref"><code>ref</code></a></td>
-    <td></td>
+    <td><a href="#parameter-source_sha256"><code>source_sha256</code></a></td>
     <td>Updates a function with the specified slug and project.</td>
 </tr>
 <tr>
@@ -238,6 +248,13 @@ The following methods are available for this resource:
     <td><a href="#parameter-function_slug"><code>function_slug</code></a>, <a href="#parameter-ref"><code>ref</code></a></td>
     <td></td>
     <td>Deletes a function with the specified slug from the specified project.</td>
+</tr>
+<tr>
+    <td><a href="#delete_all"><CopyableCode code="delete_all" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-ref"><code>ref</code></a></td>
+    <td></td>
+    <td></td>
 </tr>
 </tbody>
 </table>
@@ -265,6 +282,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td>Supabase project reference (the Project ID shown in the dashboard under Settings -&gt; General; 20 lowercase letters). Resolved from the SUPABASE_PROJECT_ID environment variable when it is set (x-stackQL-envVar); otherwise it must be supplied on every project-scoped query as WHERE ref = '&lt;ref&gt;'. A WHERE value always takes precedence over the environment. (x-stackQL-envVar: SUPABASE_PROJECT_ID)</td>
 </tr>
+<tr id="parameter-source_sha256">
+    <td><CopyableCode code="source_sha256" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
 </tbody>
 </table>
 
@@ -291,6 +313,7 @@ ezbr_sha256,
 import_map,
 import_map_path,
 slug,
+source_sha256,
 status,
 updated_at,
 verify_jwt,
@@ -315,6 +338,7 @@ ezbr_sha256,
 import_map,
 import_map_path,
 slug,
+source_sha256,
 status,
 updated_at,
 verify_jwt,
@@ -346,14 +370,16 @@ slug,
 name,
 body,
 verify_jwt,
-ref
+ref,
+source_sha256
 )
 SELECT 
 '{{ slug }}' /* required */,
 '{{ name }}' /* required */,
 '{{ body }}' /* required */,
 {{ verify_jwt }},
-'{{ ref }}'
+'{{ ref }}',
+'{{ source_sha256 }}'
 RETURNING
 id,
 name,
@@ -363,6 +389,7 @@ ezbr_sha256,
 import_map,
 import_map_path,
 slug,
+source_sha256,
 status,
 updated_at,
 verify_jwt,
@@ -386,6 +413,8 @@ version
       value: "{{ body }}"
     - name: verify_jwt
       value: {{ verify_jwt }}
+    - name: source_sha256
+      value: "{{ source_sha256 }}"
 `}</CodeBlock>
 
 </TabItem>
@@ -413,6 +442,7 @@ verify_jwt = {{ verify_jwt }}
 WHERE 
 function_slug = '{{ function_slug }}' --required
 AND ref = '{{ ref }}' --required unless SUPABASE_PROJECT_ID is set
+AND source_sha256 = '{{ source_sha256}}'
 RETURNING
 id,
 name,
@@ -422,6 +452,7 @@ ezbr_sha256,
 import_map,
 import_map_path,
 slug,
+source_sha256,
 status,
 updated_at,
 verify_jwt,
@@ -447,6 +478,29 @@ Deletes a function with the specified slug from the specified project.
 DELETE FROM supabase.functions.edge_functions
 WHERE function_slug = '{{ function_slug }}' --required
 AND ref = '{{ ref }}' --required unless SUPABASE_PROJECT_ID is set
+;
+```
+</TabItem>
+</Tabs>
+
+
+## Lifecycle Methods
+
+EXEC variables use wire (API) names.
+
+<Tabs
+    defaultValue="delete_all"
+    values={[
+        { label: 'delete_all', value: 'delete_all' }
+    ]}
+>
+<TabItem value="delete_all">
+
+No description available.
+
+```sql
+EXEC supabase.functions.edge_functions.delete_all 
+@ref='{{ ref }}' --required unless SUPABASE_PROJECT_ID is set
 ;
 ```
 </TabItem>

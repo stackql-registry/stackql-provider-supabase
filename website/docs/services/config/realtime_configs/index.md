@@ -52,6 +52,11 @@ Gets project's realtime configuration
 </thead>
 <tbody>
 <tr>
+    <td><CopyableCode code="admin_suspended_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>If set, the Realtime service has been suspended by an admin. (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d:&#91;0-5&#93;\d(?:\.\d+)?(?:Z|(&#91;+-&#93;(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d)))$&lt;/code&gt;)</td>
+</tr>
+<tr>
     <td><CopyableCode code="connection_pool" /></td>
     <td><code>integer</code></td>
     <td>Sets connection pool size for Realtime Authorization</td>
@@ -190,6 +195,7 @@ Gets project's realtime configuration
 
 ```sql
 SELECT
+admin_suspended_at,
 connection_pool,
 max_bytes_per_second,
 max_channels_per_client,

@@ -118,10 +118,15 @@ export function classifyResponseShape(op, resolve) {
   return { shape: 'object', arrayKeys, mediaTypes };
 }
 
-// The vendor labels pre-GA operations with a [Beta] / [Alpha] summary
-// prefix; both are carried through to the docs per the clickhouse
-// convention (the label is the first line of the generated method doc).
+// The vendor labels pre-GA operations Beta / Alpha (recorded in the
+// endpoint inventory's beta column).
 export function classifyBeta(op) {
+  // the 2026-12 refresh moved the label from a `[Beta]` summary prefix to
+  // an `x-badges` entry (name Beta / Alpha) plus a description sentence;
+  // both forms are read
+  const badges = (op['x-badges'] || []).map((b) => String(b?.name || '').toLowerCase());
+  if (badges.includes('alpha')) return 'alpha';
+  if (badges.includes('beta')) return 'beta';
   const summary = op.summary || '';
   if (/^\[beta\]/i.test(summary)) return 'beta';
   if (/^\[alpha\]/i.test(summary)) return 'alpha';
@@ -186,7 +191,7 @@ export const POST_EXEC_SEGMENTS = new Set([
   'pause', 'restart', 'restore', 'cancel', 'push', 'merge', 'reset',
   'activate', 'initialize', 'reverify', 'apply', 'shutdown', 'enable',
   'undo', 'setup', 'remove', 'temporary-disable', 'check-availability',
-  'accept', 'restore-pitr', 'query', 'read-only', 'upgrade'
+  'accept', 'restore-pitr', 'query', 'read-only', 'upgrade', 'review'
 ]);
 
 // Strips /v1/, then iteratively strips scoping pairs (a static segment
@@ -247,6 +252,11 @@ export function deriveVerb(verb, pathKey) {
 //   oauth_user_agent_flow - the /v1/oauth surface is the OAuth-app
 //     (on-behalf-of-user) flow: browser redirects and a form-urlencoded
 //     token exchange, not the PAT surface this provider maps
+//   oauth_token_exchange - the project-scoped RFC 8693 token exchange
+//     (POST /v1/projects/{ref}/oauth/token, 2026-12 refresh) trades a
+//     Vercel Integrations OIDC token for a short-lived project JWT:
+//     unauthenticated, form-urlencoded, credential minting for workloads,
+//     outside the PAT surface (the same posture as oauth_user_agent_flow)
 //   untyped_function_body - the function body read declares an empty JSON
 //     object; no projectable columns (source retrieval is a CLI concern)
 //   head_count_endpoint - HEAD has no StackQL verb; the action-run count
@@ -258,15 +268,22 @@ export function deriveVerb(verb, pathKey) {
 //     surface for it (the single-function PATCH is the update path), unlike
 //     the secrets bulk endpoints whose one-item bodies are wrapped by a
 //     request transform
+//   removed_upstream - the vendor documents the operation as removed: no
+//     2xx response, only `410 Gone` (GET analytics/endpoints/logs.all,
+//     2026-12 refresh; the vendor's replacement is the logs read, mapped
+//     as analytics.logs)
 //   untyped_json_response - the project's PostgREST OpenAPI document read
 //     (database/openapi) declares an empty JSON schema; it would project no
 //     columns and its value in SQL is marginal (NOTES.md finding 10)
 export function skipReason(pathKey, op, resolve, verb) {
   if (verb === 'head') return 'head_count_endpoint';
+  const codes = Object.keys(op.responses || {});
+  if (codes.includes('410') && !codes.some((c) => /^2/.test(c))) return 'removed_upstream';
   if (/\/functions\/deploy$/.test(pathKey)) return 'multipart_eszip_deploy';
   if (verb === 'put' && /\/functions$/.test(pathKey)) return 'bare_array_bulk_body';
   if (verb === 'get' && /\/database\/openapi$/.test(pathKey)) return 'untyped_json_response';
   if (/^\/v1\/oauth\//.test(pathKey)) return 'oauth_user_agent_flow';
+  if (verb === 'post' && /^(\/v1\/projects\/\{[^}]+\})?\/oauth\/token$/.test(pathKey)) return 'oauth_token_exchange';
   if (/\/functions\/\{[^}]+\}\/body$/.test(pathKey)) return 'untyped_function_body';
   const { schema, mediaTypes } = success2xx(op);
   if (!schema && mediaTypes.length > 0 && !mediaTypes.some((m) => m.includes('json'))) return 'non_json_text_response';

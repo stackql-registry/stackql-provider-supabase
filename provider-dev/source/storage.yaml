@@ -43,7 +43,7 @@ paths:
         scalar: false
 components:
   schemas:
-    V1StorageBucketResponse:
+    V1StorageBucketResponse_Output:
       type: object
       properties:
         id:
@@ -71,7 +71,7 @@ components:
         v1_list_all_buckets:
           type: array
           items:
-            $ref: '#/components/schemas/V1StorageBucketResponse'
+            $ref: '#/components/schemas/V1StorageBucketResponse_Output'
 servers:
   - url: https://api.supabase.com/v1/projects/{ref}
     variables:

@@ -285,6 +285,11 @@ The following fields are returned by `SELECT` queries:
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="external_email_magic_link_disabled" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="external_facebook_email_optional" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -1055,6 +1060,11 @@ The following fields are returned by `SELECT` queries:
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="security_update_password_require_current_password" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="security_update_password_require_reauthentication" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -1132,7 +1142,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="sms_test_otp_valid_until" /></td>
     <td><code>string (date-time)</code></td>
-    <td> (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d(?::&#91;0-5&#93;\d(?:\.\d+)?)?(?:Z|(&#91;+-&#93;(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d)))$&lt;/code&gt;)</td>
+    <td> (pattern: &lt;code&gt;^(?:(?:\d\d&#91;2468&#93;&#91;048&#93;|\d\d&#91;13579&#93;&#91;26&#93;|\d\d0&#91;48&#93;|&#91;02468&#93;&#91;048&#93;00|&#91;13579&#93;&#91;26&#93;00)-02-29|\d&#123;4&#125;-(?:(?:0&#91;13578&#93;|1&#91;02&#93;)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|3&#91;01&#93;)|(?:0&#91;469&#93;|11)-(?:0&#91;1-9&#93;|&#91;12&#93;\d|30)|(?:02)-(?:0&#91;1-9&#93;|1\d|2&#91;0-8&#93;)))T(?:(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d:&#91;0-5&#93;\d(?:\.\d+)?(?:Z|(&#91;+-&#93;(?:&#91;01&#93;\d|2&#91;0-3&#93;):&#91;0-5&#93;\d)))$&lt;/code&gt;)</td>
 </tr>
 <tr>
     <td><CopyableCode code="sms_textlocal_api_key" /></td>
@@ -1197,7 +1207,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="smtp_admin_email" /></td>
     <td><code>string (email)</code></td>
-    <td> (pattern: &lt;code&gt;^(?!\.)(?!.*\.\.)(&#91;A-Za-z0-9_'+\-\.&#93;*)&#91;A-Za-z0-9_+-&#93;@(&#91;A-Za-z0-9&#93;&#91;A-Za-z0-9\-&#93;*\.)+&#91;A-Za-z&#93;&#123;2,&#125;$&lt;/code&gt;)</td>
+    <td> (pattern: &lt;code&gt;^(?:&#91;A-Za-z0-9_'+\-&#93;+\.)*&#91;A-Za-z0-9_'+\-&#93;*&#91;A-Za-z0-9_+-&#93;@(?:&#91;A-Za-z0-9&#93;&#91;A-Za-z0-9\-&#93;*\.)+&#91;A-Za-z&#93;&#123;2,&#125;$&lt;/code&gt;)</td>
 </tr>
 <tr>
     <td><CopyableCode code="smtp_host" /></td>
@@ -1353,6 +1363,7 @@ external_discord_email_optional,
 external_discord_enabled,
 external_discord_secret,
 external_email_enabled,
+external_email_magic_link_disabled,
 external_facebook_email_optional,
 external_facebook_enabled,
 external_facebook_secret,
@@ -1507,6 +1518,7 @@ security_captcha_secret,
 security_manual_linking_enabled,
 security_refresh_token_reuse_interval,
 security_sb_forwarded_for_enabled,
+security_update_password_require_current_password,
 security_update_password_require_reauthentication,
 sessions_inactivity_timeout,
 sessions_single_per_user,
@@ -1619,6 +1631,7 @@ external_phone_enabled = {{ external_phone_enabled }},
 saml_enabled = {{ saml_enabled }},
 saml_external_url = '{{ saml_external_url }}',
 security_sb_forwarded_for_enabled = {{ security_sb_forwarded_for_enabled }},
+external_email_magic_link_disabled = {{ external_email_magic_link_disabled }},
 security_captcha_enabled = {{ security_captcha_enabled }},
 security_captcha_provider = '{{ security_captcha_provider }}',
 security_captcha_secret = '{{ security_captcha_secret }}',
@@ -1640,6 +1653,7 @@ password_min_length = {{ password_min_length }},
 password_required_characters = '{{ password_required_characters }}',
 security_manual_linking_enabled = {{ security_manual_linking_enabled }},
 security_update_password_require_reauthentication = {{ security_update_password_require_reauthentication }},
+security_update_password_require_current_password = {{ security_update_password_require_current_password }},
 security_refresh_token_reuse_interval = {{ security_refresh_token_reuse_interval }},
 mailer_otp_exp = {{ mailer_otp_exp }},
 mailer_otp_length = {{ mailer_otp_length }},
@@ -1850,6 +1864,7 @@ external_discord_email_optional,
 external_discord_enabled,
 external_discord_secret,
 external_email_enabled,
+external_email_magic_link_disabled,
 external_facebook_email_optional,
 external_facebook_enabled,
 external_facebook_secret,
@@ -2004,6 +2019,7 @@ security_captcha_secret,
 security_manual_linking_enabled,
 security_refresh_token_reuse_interval,
 security_sb_forwarded_for_enabled,
+security_update_password_require_current_password,
 security_update_password_require_reauthentication,
 sessions_inactivity_timeout,
 sessions_single_per_user,

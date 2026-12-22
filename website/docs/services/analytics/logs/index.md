@@ -83,8 +83,15 @@ The following methods are available for this resource:
     <td><a href="#get"><CopyableCode code="get" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a></td>
-    <td><a href="#parameter-sql"><code>sql</code></a>, <a href="#parameter-iso_timestamp_start"><code>iso_timestamp_start</code></a>, <a href="#parameter-iso_timestamp_end"><code>iso_timestamp_end</code></a></td>
-    <td>Executes an SQL or LQL query on the project's unified logs stream.&lt;br /&gt;&lt;br /&gt;Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.&lt;br /&gt;If both are not provided, only the last 1 minute of logs will be queried.&lt;br /&gt;The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.&lt;br /&gt;&lt;br /&gt;Filter by the `source` column to specify specific log sources, such as edge_logs, postgres_logs, etc.&lt;br /&gt;&lt;br /&gt;Note: SQL must be written in **ClickHouse SQL dialect**.&lt;br /&gt;</td>
+    <td><a href="#parameter-sql"><code>sql</code></a>, <a href="#parameter-lql"><code>lql</code></a>, <a href="#parameter-iso_timestamp_start"><code>iso_timestamp_start</code></a>, <a href="#parameter-iso_timestamp_end"><code>iso_timestamp_end</code></a></td>
+    <td>Executes an SQL or LQL query on the project's unified logs stream.<br /><br />  Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.<br />  If both are not provided, only the last 1 minute of logs will be queried.<br />  The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.<br /><br />  Filter by the `source` column to specify specific log sources, such as edge_logs, postgres_logs, etc.<br /><br />  Note: SQL must be written in **ClickHouse SQL dialect**.<br /></td>
+</tr>
+<tr>
+    <td><a href="#query"><CopyableCode code="query" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-ref"><code>ref</code></a></td>
+    <td></td>
+    <td>Executes an SQL or LQL query on the project's unified logs stream.<br /><br />  Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.<br />  If both are not provided, only the last 1 minute of logs will be queried.<br />  The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.<br /><br />  Filter by the `source` column to specify specific log sources, such as edge_logs, postgres_logs, etc.<br /><br />  Note: SQL must be written in **ClickHouse SQL dialect**.<br /></td>
 </tr>
 </tbody>
 </table>
@@ -117,6 +124,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string (date-time)</code></td>
     <td></td>
 </tr>
+<tr id="parameter-lql">
+    <td><CopyableCode code="lql" /></td>
+    <td><code>string</code></td>
+    <td>Custom LQL query to execute on the logs. See &#91;querying logs&#93;(https:​//supabase.com/docs/guides/monitoring-and-debugging/logs#querying-with-the-logs-explorer) for more details.</td>
+</tr>
 <tr id="parameter-sql">
     <td><CopyableCode code="sql" /></td>
     <td><code>string</code></td>
@@ -135,7 +147,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="get">
 
-Executes an SQL or LQL query on the project's unified logs stream.&lt;br /&gt;&lt;br /&gt;Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.&lt;br /&gt;If both are not provided, only the last 1 minute of logs will be queried.&lt;br /&gt;The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.&lt;br /&gt;&lt;br /&gt;Filter by the `source` column to specify specific log sources, such as edge_logs, postgres_logs, etc.&lt;br /&gt;&lt;br /&gt;Note: SQL must be written in **ClickHouse SQL dialect**.&lt;br /&gt;
+Executes an SQL or LQL query on the project's unified logs stream.<br /><br />  Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.<br />  If both are not provided, only the last 1 minute of logs will be queried.<br />  The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.<br /><br />  Filter by the `source` column to specify specific log sources, such as edge_logs, postgres_logs, etc.<br /><br />  Note: SQL must be written in **ClickHouse SQL dialect**.<br />
 
 ```sql
 SELECT
@@ -144,8 +156,39 @@ result
 FROM supabase.analytics.logs
 WHERE ref = '{{ ref }}' -- required unless SUPABASE_PROJECT_ID is set
 AND sql = '{{ sql }}'
+AND lql = '{{ lql }}'
 AND iso_timestamp_start = '{{ iso_timestamp_start }}'
 AND iso_timestamp_end = '{{ iso_timestamp_end }}'
+;
+```
+</TabItem>
+</Tabs>
+
+
+## Lifecycle Methods
+
+EXEC variables use wire (API) names.
+
+<Tabs
+    defaultValue="query"
+    values={[
+        { label: 'query', value: 'query' }
+    ]}
+>
+<TabItem value="query">
+
+Executes an SQL or LQL query on the project's unified logs stream.<br /><br />  Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.<br />  If both are not provided, only the last 1 minute of logs will be queried.<br />  The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.<br /><br />  Filter by the `source` column to specify specific log sources, such as edge_logs, postgres_logs, etc.<br /><br />  Note: SQL must be written in **ClickHouse SQL dialect**.<br />
+
+```sql
+EXEC supabase.analytics.logs.query 
+@ref='{{ ref }}' --required unless SUPABASE_PROJECT_ID is set 
+@@json=
+'{
+"sql": "{{ sql }}", 
+"lql": "{{ lql }}", 
+"iso_timestamp_start": "{{ iso_timestamp_start }}", 
+"iso_timestamp_end": "{{ iso_timestamp_end }}"
+}'
 ;
 ```
 </TabItem>

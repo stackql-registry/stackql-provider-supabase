@@ -6,12 +6,12 @@ This repository builds and documents the `supabase` provider for StackQL, enabli
 
 The provider maps the Management API at `https://api.supabase.com` (the control plane). The per-project data APIs (PostgREST at `<ref>.supabase.co/rest/v1`, Realtime, Storage object I/O, GoTrue user-facing auth) are per-project hosts with per-project keys - a different surface, reserved as a possible future `supabase_project` sibling provider and out of scope here.
 
-Supabase's official Terraform provider is labelled Public Alpha by the vendor and covers seven resources. This provider's coverage is generated mechanically from the vendor's published OpenAPI document - 158 operations across 14 services and 65 resources - and includes one capability outside the resource model: the project SQL query endpoint surfaced in-session, so the control plane (projects, config, secrets) and the project database itself are queryable in one place.
+Supabase's official Terraform provider is labelled Public Alpha by the vendor and covers seven resources. This provider's coverage is generated mechanically from the vendor's published OpenAPI document - 161 operations across 14 services and 64 resources - and includes one capability outside the resource model: the project SQL query endpoint surfaced in-session, so the control plane (projects, config, secrets) and the project database itself are queryable in one place.
 
 ## Design Principles
 
 1. **Fixed server, PAT bearer auth** - the API base is the literal `https://api.supabase.com`. Authentication is `Authorization: Bearer` with a personal access token in the `SUPABASE_ACCESS_TOKEN` environment variable (the Supabase CLI's and the Terraform provider's convention).
-2. **Project scope is a server variable** - 144 of the 170 operations address a project by `ref`; all but the project get/update/delete (which keep their root path) are generated on the server template `https://api.supabase.com/v1/projects/{ref}` with `ref` resolved from `SUPABASE_PROJECT_ID` (`x-stackQL-envVar`) when it is set, so single-project queries need no `WHERE ref` clause. A `WHERE ref = '...'` value always takes precedence.
+2. **Project scope is a server variable** - 150 of the 176 operations address a project by `ref`; all but the project get/update/delete (which keep their root path) are generated on the server template `https://api.supabase.com/v1/projects/{ref}` with `ref` resolved from `SUPABASE_PROJECT_ID` (`x-stackQL-envVar`) when it is set, so single-project queries need no `WHERE ref` clause. A `WHERE ref = '...'` value always takes precedence.
 3. **Spec fetch is pinned** - the Management API serves its own unversioned OpenAPI document at `https://api.supabase.com/api/v1-json`. `bin/fetch-spec.sh` downloads, fixes deterministically, validates and pins it (URL, date, sha256) in `provider-dev/config/spec_pin.json`; the snapshot is committed so every refresh is a reviewed diff.
 4. **Rate limit as a design input** - the Management API allows a fixed number of requests per minute per user (documented as 120; lower on analytics and database context endpoints). Test harnesses run serially and pace at 1.2 s; a 429 in CI is a harness bug, not a retry case.
 5. **Config-as-rows is the audit surface** - auth settings (237 flat columns), Postgres settings, SSL enforcement and network restrictions per project are the posture queries the docs lead with.
@@ -60,7 +60,7 @@ make fetch-spec      # verify against the recorded pin (fails on drift)
 make refresh-spec    # accept an upstream change (rewrites the pin - review the diff)
 ```
 
-Pinned snapshot (2026-08-27): `Supabase API (v1)`, OpenAPI 3.0.0, 115 paths, 170 operations, upstream sha256 `660e5634fab8...`. Six deterministic fix classes are applied before validation and counted in the pin: `"type": "null"` -> `nullable: true` (5), `propertyNames` removed (3), numeric `exclusiveMinimum` lowered to the 3.0 form (3), `$schema` dialect keys removed (2), `const` -> `enum` (2), and `hideDefinitions` (0 in this snapshot). The 2026-08 refresh added one operation (a Prometheus metrics scrape, skipped as text) and changed 86 schemas.
+Pinned snapshot (2026-12-22): `Supabase API (v1)`, OpenAPI 3.0.0, 118 paths, 176 operations, upstream sha256 `bbf92123daea...`. Eight deterministic fix classes are applied before validation and counted in the pin: `"type": "null"` -> `nullable: true` (5), `propertyNames` removed (3), numeric `exclusiveMinimum` lowered to the 3.0 form (3), `$schema` dialect keys removed (2), `const` -> `enum` (2), `contentEncoding` removed (1), array `examples` -> `example` (1), and `hideDefinitions` (0 in this snapshot). The 2026-08 refresh added one operation (a Prometheus metrics scrape, skipped as text) and changed 86 schemas; the 2026-12 refresh is summarized in [NOTES.md](NOTES.md) finding 2.
 
 ## 1. Endpoint Inventory and Service Split
 
@@ -68,9 +68,9 @@ Pinned snapshot (2026-08-27): `Supabase API (v1)`, OpenAPI 3.0.0, 115 paths, 170
 make inventory
 ```
 
-Writes `provider-dev/config/endpoint_inventory.csv`: one row per operation with `ref`/`slug` scoping, pagination parameters, request body kind (multipart/eszip/bare-array flagged), update-verb semantics presumption, the vendor's `[Beta]`/`[Alpha]` label, the deprecated flag, response shape, proposed service/resource/verb, and a skip reason where an operation is not mapped.
+Writes `provider-dev/config/endpoint_inventory.csv`: one row per operation with `ref`/`slug` scoping, pagination parameters, request body kind (multipart/eszip/bare-array flagged), update-verb semantics presumption, the vendor's Beta/Alpha label (`x-badges`), the deprecated flag, response shape, proposed service/resource/verb, and a skip reason where an operation is not mapped.
 
-Inventory of the pinned snapshot: 170 operations, 158 mapped and 12 skipped with reason codes (4 `oauth_user_agent_flow`, 3 `non_json_text_response`, 1 `multipart_eszip_deploy`, 1 `untyped_function_body`, 1 `untyped_json_response`, 1 `bare_array_bulk_body`, 1 `head_count_endpoint`). 35 operations carry `[Beta]`, 1 `[Alpha]`, 5 are deprecated. 144 operations scope by project `ref`, 6 by organization `slug`, 8 by branch id, 12 by the token itself.
+Inventory of the pinned snapshot: 176 operations, 161 mapped and 15 skipped with reason codes (4 `oauth_user_agent_flow`, 4 `non_json_text_response`, 1 `oauth_token_exchange`, 1 `removed_upstream`, 1 `multipart_eszip_deploy`, 1 `untyped_function_body`, 1 `untyped_json_response`, 1 `bare_array_bulk_body`, 1 `head_count_endpoint`). 34 operations are labelled Beta, 2 Alpha, 3 are deprecated. 150 operations scope by project `ref`, 6 by organization `slug`, 8 by branch id, 12 by the token itself.
 
 The service split is recorded as ordered path rules in `provider-dev/config/service_names.json` (first match wins, unmatched paths fail the build; `oauth` is classified but excluded from the provider since every operation in it is skip-coded):
 
@@ -87,7 +87,7 @@ The service split is recorded as ordered path rules in `provider-dev/config/serv
 | `database` | queries, migrations, backups, backup_schedules, restore_points, snippets, databases, jit_access, jit_role_mappings, jit_invites, jit_access_configs, readonly_mode, typescript_types, webhooks, cli_login_roles |
 | `storage` | buckets |
 | `billing` | addons |
-| `analytics` | logs, all_logs, api_counts, api_request_counts, function_stats |
+| `analytics` | logs, api_counts, api_request_counts, function_stats |
 | `advisors` | security_lints, performance_lints |
 | `profile` | profiles |
 
@@ -180,7 +180,7 @@ Four layers, in order. Every regeneration is followed by the first three before 
 make test-offline          # node tests/offline_validation.mjs
 ```
 
-`SHOW SERVICES` / `SHOW RESOURCES` / `SHOW METHODS` and `DESCRIBE EXTENDED` against the local file registry - 38 checks: the 14 services and 65 resources, the verb mapping on `projects.projects`, that `ref` is required only when `SUPABASE_PROJECT_ID` is unset, the `queries.run` INSERT binding, the wide flat auth config (> 200 columns), the snake_case aliases on SSL enforcement, the pooler duplicate dropped, the single-item secrets bodies, the naive DELETE body on `network_bans`, the branch method split.
+`SHOW SERVICES` / `SHOW RESOURCES` / `SHOW METHODS` and `DESCRIBE EXTENDED` against the local file registry - 38 checks: the 14 services and 64 resources, the verb mapping on `projects.projects`, that `ref` is required only when `SUPABASE_PROJECT_ID` is unset, the `queries.run` INSERT binding, the wide flat auth config (> 200 columns), the snake_case aliases on SSL enforcement, the pooler duplicate dropped, the single-item secrets bodies, the naive DELETE body on `network_bans`, the branch method split.
 
 ### Integration tests (mock Management API - no account required)
 
@@ -196,7 +196,7 @@ Runs the provider against an in-process mock of the Management API ([tests/integ
 make test-meta             # npm run start-server / test-meta-routes -- supabase / stop-server
 ```
 
-Walks every service, resource and method over a local wire server: 14 services, 65 resources, 158 methods, 71 selectable, no failures.
+Walks every service, resource and method over a local wire server: 14 services, 64 resources, 161 methods, 70 selectable, no failures.
 
 ### Smoke tests (live)
 

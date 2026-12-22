@@ -62,7 +62,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="unavailable_reason" /></td>
     <td><code>string</code></td>
-    <td> (postgres_upgrade_required, ssl_enforcement_required, temporarily_unavailable) (wire: unavailableReason)</td>
+    <td> (platform_unsupported, postgres_upgrade_required, ssl_enforcement_required, temporarily_unavailable) (wire: unavailableReason)</td>
 </tr>
 </tbody>
 </table>

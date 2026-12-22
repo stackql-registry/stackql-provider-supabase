@@ -55,14 +55,14 @@ The following methods are available for this resource:
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-read_replica_region"><code>read_replica_region</code></a></td>
     <td></td>
-    <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 <tr>
     <td><a href="#remove"><CopyableCode code="remove" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-ref"><code>ref</code></a>, <a href="#parameter-database_identifier"><code>database_identifier</code></a></td>
     <td></td>
-    <td></td>
+    <td>This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.</td>
 </tr>
 </tbody>
 </table>
@@ -101,7 +101,7 @@ EXEC variables use wire (API) names.
 >
 <TabItem value="setup">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 EXEC supabase.projects.read_replicas.setup 
@@ -115,7 +115,7 @@ EXEC supabase.projects.read_replicas.setup
 </TabItem>
 <TabItem value="remove">
 
-No description available.
+This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.<br /><br />This endpoint is currently in its **Beta** stage.
 
 ```sql
 EXEC supabase.projects.read_replicas.remove 

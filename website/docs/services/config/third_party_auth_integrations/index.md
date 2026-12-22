@@ -58,7 +58,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="custom_jwks" /></td>
     <td><code></code></td>
-    <td></td>
+    <td>Deprecated: has no effect. Signing keys are only resolved from `jwks_url` or `oidc_issuer_url`.</td>
 </tr>
 <tr>
     <td><CopyableCode code="inserted_at" /></td>
@@ -117,7 +117,7 @@ The following fields are returned by `SELECT` queries:
 <tr>
     <td><CopyableCode code="custom_jwks" /></td>
     <td><code></code></td>
-    <td></td>
+    <td>Deprecated: has no effect. Signing keys are only resolved from `jwks_url` or `oidc_issuer_url`.</td>
 </tr>
 <tr>
     <td><CopyableCode code="inserted_at" /></td>
@@ -336,6 +336,8 @@ updated_at
       value: "{{ jwks_url }}"
     - name: custom_jwks
       value: "{{ custom_jwks }}"
+      description: |
+        Deprecated: has no effect. Signing keys are only resolved from \`jwks_url\` or \`oidc_issuer_url\`.
 `}</CodeBlock>
 
 </TabItem>
